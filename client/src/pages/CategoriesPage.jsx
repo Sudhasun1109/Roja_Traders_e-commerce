@@ -83,7 +83,7 @@ export default function CategoriesPage() {
           {filtered.map((cat, idx) => (
             <Link
               key={cat.id}
-              to={`/products?category=${cat.id}`}
+              to={`/products?category_id=${cat.id}`}
               className="group relative bg-white hover:bg-emerald-50/50 rounded-3xl p-4 sm:p-5 border border-slate-200/80 hover:border-emerald-300 transition-all duration-200 shadow-xs hover:shadow-md flex flex-col justify-between"
             >
               <div>

@@ -43,6 +43,7 @@ export default function Navbar() {
 
   const desktopSearchRef = useRef(null);
   const mobileSearchRef = useRef(null);
+  const drawerSearchRef = useRef(null);
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
@@ -80,10 +81,9 @@ export default function Navbar() {
   useEffect(() => {
     function handleClickOutside(e) {
       if (
-        desktopSearchRef.current &&
-        !desktopSearchRef.current.contains(e.target) &&
-        mobileSearchRef.current &&
-        !mobileSearchRef.current.contains(e.target)
+        (!desktopSearchRef.current || !desktopSearchRef.current.contains(e.target)) &&
+        (!mobileSearchRef.current || !mobileSearchRef.current.contains(e.target)) &&
+        (!drawerSearchRef.current || !drawerSearchRef.current.contains(e.target))
       ) {
         setShowSuggestions(false);
       }
@@ -140,10 +140,10 @@ export default function Navbar() {
         <span className="hidden sm:inline text-emerald-300/80">• Quick WhatsApp Order & Fast Delivery</span>
       </div>
 
-      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-14 sm:h-20 gap-1.5 sm:gap-6">
+      <div className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-14 sm:h-20 gap-1 sm:gap-4 lg:gap-6 w-full max-w-full">
           {/* Logo & Brand Name */}
-          <Link to="/" className="flex items-center gap-1.5 sm:gap-3 shrink-0 group min-w-0">
+          <Link to="/" className="flex items-center gap-1 sm:gap-2.5 shrink-0 group min-w-0">
             {settings.logo_url && settings.logo_url !== '/logo-rt.svg' ? (
               <img
                 src={settings.logo_url}
@@ -154,7 +154,7 @@ export default function Navbar() {
               <RoyalLogo className="w-7 h-7 sm:w-11 sm:h-11 transition-transform group-hover:scale-105 shrink-0" />
             )}
             <div className="min-w-0">
-              <span className="text-xs sm:text-base md:text-xl font-black text-slate-900 tracking-tight block leading-tight group-hover:text-emerald-700 transition-colors truncate max-w-[95px] sm:max-w-none">
+              <span className="text-xs sm:text-base md:text-xl font-black text-slate-900 tracking-tight block leading-tight group-hover:text-emerald-700 transition-colors truncate max-w-[80px] xs:max-w-[100px] sm:max-w-none">
                 {settings.website_name || 'Roja Traders'}
               </span>
               <span className="hidden sm:block text-[10px] font-semibold text-emerald-700 tracking-wider uppercase">
@@ -164,14 +164,14 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop Navigation Links (Pill Style) */}
-          <nav className="hidden md:flex items-center gap-1.5 bg-slate-100/80 p-1 rounded-full border border-slate-200/60">
+          <nav className="hidden md:flex items-center gap-1 bg-slate-100/80 p-1 rounded-full border border-slate-200/60 shrink-0">
             {navLinks.map((link) => {
               const isActive = location.pathname === link.path;
               return (
                 <Link
                   key={link.path}
                   to={link.path}
-                  className={`text-xs font-bold px-4 py-1.5 rounded-full transition-all duration-200 ${
+                  className={`text-xs font-bold px-3 lg:px-4 py-1.5 rounded-full transition-all duration-200 ${
                     isActive
                       ? 'bg-white text-emerald-800 shadow-xs'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
@@ -183,10 +183,10 @@ export default function Navbar() {
             })}
           </nav>
 
-          {/* Search Bar (Tablet / Laptop / Desktop) */}
+          {/* Search Bar (Tablet / Laptop / Desktop - with guaranteed minimum width) */}
           <div
             ref={desktopSearchRef}
-            className="hidden md:flex items-center flex-1 max-w-xs lg:max-w-sm relative mx-1"
+            className="hidden md:flex items-center flex-1 min-w-[200px] lg:min-w-[240px] xl:min-w-[280px] max-w-sm xl:max-w-md relative mx-1.5 lg:mx-3"
           >
             <form onSubmit={handleSearchSubmit} className="w-full relative">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -215,9 +215,9 @@ export default function Navbar() {
               )}
             </form>
 
-            {/* Desktop Suggestions Dropdown */}
+            {/* Desktop Suggestions Dropdown - minimum 340px width so it never squishes */}
             {showSuggestions && searchTerm.trim().length >= 1 && (
-              <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden z-50 text-left animate-fadeIn">
+              <div className="absolute top-full left-0 w-full min-w-[320px] lg:min-w-[360px] max-w-md mt-2 bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden z-50 text-left animate-fadeIn">
                 {isLoadingSuggestions ? (
                   <div className="p-3.5 text-center text-xs text-slate-400 flex items-center justify-center gap-2">
                     <Sparkles className="w-3.5 h-3.5 text-emerald-500 animate-spin" />
@@ -311,22 +311,23 @@ export default function Navbar() {
           </div>
 
           {/* Right Action Icons */}
-          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-2.5 lg:gap-3 shrink-0 min-w-0 justify-end">
             {/* Admin Quick Switch Button (If logged in as admin) */}
             {isAdmin && (
               <Link
                 to="/admin/dashboard"
-                className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold text-emerald-900 bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 transition-all shadow-2xs"
+                className="hidden md:inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-full text-xs font-bold text-emerald-900 bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 transition-all shadow-2xs shrink-0"
                 title="Go to Admin Dashboard"
               >
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
-                <span>Admin Console</span>
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                <span className="hidden lg:inline">Admin Console</span>
+                <span className="lg:hidden text-[11px]">Admin</span>
               </Link>
             )}
 
             {/* Customer Auth / Name Badge in Top Navbar */}
             {isCustomerLoggedIn ? (
-              <div className="relative">
+              <div className="relative shrink-0">
                 <button
                   onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
                   className="hidden md:inline-flex items-center gap-2 py-1.5 px-3 bg-emerald-50 hover:bg-emerald-100/80 rounded-full text-xs font-bold text-emerald-900 border border-emerald-200 transition-all cursor-pointer shadow-2xs"
@@ -406,18 +407,18 @@ export default function Navbar() {
             ) : (
               <Link
                 to="/login"
-                className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-700 hover:text-emerald-700 hover:bg-slate-100 transition-colors border border-slate-200/80"
+                className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold text-slate-700 hover:text-emerald-700 hover:bg-slate-100 transition-colors border border-slate-200/80 shrink-0"
               >
                 <User className="w-3.5 h-3.5 text-emerald-600" />
                 <span>Login</span>
               </Link>
             )}
 
-            {/* Direct App Install Button (Desktop) */}
+            {/* Direct App Install Button (Desktop - visible on 2xl screens to avoid laptop crowding) */}
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent('trigger-install-app'))}
-              className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 transition-colors border border-emerald-200/80 cursor-pointer"
+              className="hidden 2xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 transition-colors border border-emerald-200/80 cursor-pointer shrink-0"
               title="Install Roja Traders App"
             >
               <Smartphone className="w-3.5 h-3.5 text-emerald-700" />
@@ -427,31 +428,31 @@ export default function Navbar() {
             {/* Direct WhatsApp Quick Chat CTA (Desktop) */}
             <button
               onClick={handleDirectWhatsAppChat}
-              className="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-[#25D366] hover:bg-[#20be5b] text-white text-xs font-bold shadow-xs hover:shadow transition-all cursor-pointer"
+              className="hidden xl:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-[#25D366] hover:bg-[#20be5b] text-white text-xs font-bold shadow-xs hover:shadow transition-all cursor-pointer shrink-0"
               title="Chat directly on WhatsApp"
             >
               <MessageCircle className="w-4 h-4 fill-white stroke-none" />
               <span>WhatsApp</span>
             </button>
 
-            {/* Mobile Logged in User Profile Avatar */}
+            {/* Mobile Logged in User Profile Avatar (Compact size that fits within mobile row) */}
             {isCustomerLoggedIn && (
               <Link
                 to="/profile"
-                className="flex md:hidden items-center justify-center w-7 h-7 rounded-full bg-emerald-700 text-white text-[10px] font-black shrink-0 shadow-xs border border-emerald-200 active:scale-95 transition-transform"
+                className="flex md:hidden items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-emerald-700 text-white text-[9px] font-black shrink-0 shadow-xs border border-emerald-200 active:scale-95 transition-transform"
                 title={customerUser?.name || 'My Profile'}
               >
                 {customerUser?.name?.[0]?.toUpperCase() || 'U'}
               </Link>
             )}
 
-            {/* Mobile View: Flexible Search Bar */}
+            {/* Mobile View: Flexible Search Bar (Never overflows when user is logged in) */}
             <div
               ref={mobileSearchRef}
-              className="flex md:hidden items-center flex-1 min-w-0 max-w-[190px] relative mx-1"
+              className="flex md:hidden items-center flex-1 min-w-[70px] max-w-[125px] sm:max-w-[160px] relative mx-0.5 sm:mx-1"
             >
               <form onSubmit={handleSearchSubmit} className="w-full relative">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-3 h-3 text-slate-400 absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   placeholder="Search..."
@@ -460,7 +461,7 @@ export default function Navbar() {
                     if (searchTerm.trim().length >= 1) setShowSuggestions(true);
                   }}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-7 pr-6 py-1.5 bg-slate-100 hover:bg-slate-200/70 focus:bg-white border border-slate-200 rounded-full text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-emerald-500 transition-all shadow-2xs"
+                  className="w-full pl-6 pr-5 py-1 bg-slate-100 hover:bg-slate-200/70 focus:bg-white border border-slate-200 rounded-full text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-emerald-500 transition-all shadow-2xs"
                 />
                 {searchTerm && (
                   <button
@@ -470,7 +471,7 @@ export default function Navbar() {
                       setSuggestions([]);
                       setShowSuggestions(false);
                     }}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                   >
                     <X className="w-3 h-3" />
                   </button>
@@ -570,13 +571,13 @@ export default function Navbar() {
               )}
             </button>
 
-            {/* Mobile Hamburger Menu */}
+            {/* Mobile Hamburger Menu (Guaranteed shrink-0 and perfectly visible) */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="md:hidden p-2 text-slate-600 hover:text-slate-900 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer"
+              className="md:hidden p-1.5 text-slate-600 hover:text-slate-900 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer shrink-0 ml-0.5"
               aria-label="Toggle Navigation Menu"
             >
-              {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {isMobileMenuOpen ? <X className="w-5 h-5 shrink-0" /> : <Menu className="w-5 h-5 shrink-0" />}
             </button>
           </div>
         </div>
@@ -585,7 +586,7 @@ export default function Navbar() {
       {/* Mobile Drawer Menu */}
       {isMobileMenuOpen && (
         <div className="md:hidden bg-white border-t border-slate-100 px-4 pt-4 pb-6 space-y-4 shadow-lg animate-fadeIn">
-          <div ref={mobileSearchRef} className="relative">
+          <div ref={drawerSearchRef} className="relative">
             <form onSubmit={handleSearchSubmit} className="relative">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" />
               <input

@@ -21,9 +21,9 @@ export default function ProductListPage() {
   const [isNotifyModalOpen, setIsNotifyModalOpen] = useState(false);
   const [notifyProduct, setNotifyProduct] = useState(null);
 
-  // Filters state from URL
+  // Filters state from URL (supports both category_id and legacy category param)
   const search = searchParams.get('search') || '';
-  const categoryId = searchParams.get('category_id') || '';
+  const categoryId = searchParams.get('category_id') || searchParams.get('category') || '';
   const sort = searchParams.get('sort') || 'latest';
 
   // Load categories
@@ -73,6 +73,9 @@ export default function ProductListPage() {
 
   const updateParam = (key, value) => {
     const nextParams = new URLSearchParams(searchParams);
+    if (key === 'category_id') {
+      nextParams.delete('category'); // clean up legacy param if present
+    }
     if (value === null || value === '' || value === false) {
       nextParams.delete(key);
     } else {
@@ -90,7 +93,7 @@ export default function ProductListPage() {
   const selectedCategoryName = categories.find((c) => String(c.id) === String(categoryId))?.category_name;
 
   return (
-    <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-10 space-y-6">
+    <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-10 space-y-5 sm:space-y-6">
       {/* Clean Page Title Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200/80">
         <div>
@@ -104,6 +107,43 @@ export default function ProductListPage() {
         <div className="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-3.5 py-1.5 rounded-full shrink-0 self-start sm:self-auto shadow-2xs">
           {products.length} {products.length === 1 ? 'Product' : 'Products'} Available
         </div>
+      </div>
+
+      {/* Category Quick Pills (Mobile & Desktop) */}
+      <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 scrollbar-none -mx-3.5 px-3.5 sm:mx-0 sm:px-0">
+        <button
+          type="button"
+          onClick={() => updateParam('category_id', '')}
+          className={`px-3 sm:px-4 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer shadow-2xs ${
+            !categoryId
+              ? 'bg-emerald-800 text-white shadow-xs scale-102'
+              : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200'
+          }`}
+        >
+          All Products
+        </button>
+        {categories.map((c) => {
+          const isSelected = String(c.id) === String(categoryId);
+          return (
+            <button
+              type="button"
+              key={c.id}
+              onClick={() => updateParam('category_id', String(c.id))}
+              className={`px-3 sm:px-4 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer shadow-2xs ${
+                isSelected
+                  ? 'bg-emerald-800 text-white shadow-xs scale-102'
+                  : 'bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200'
+              }`}
+            >
+              <span>{c.category_name}</span>
+              {c.tamil_name && (
+                <span className={`text-[10px] ml-1 ${isSelected ? 'text-emerald-200' : 'text-slate-400'}`}>
+                  ({c.tamil_name})
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
 
       {/* Filter Toolbar */}
