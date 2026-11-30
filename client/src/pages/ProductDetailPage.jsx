@@ -377,6 +377,19 @@ export default function ProductDetailPage() {
                 </div>
               </div>
 
+              {/* Product Description */}
+              {product.description && (
+                <div className="pt-2.5 border-t border-slate-100">
+                  <h3 className="text-[11px] sm:text-xs font-bold text-slate-900 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                    Product Description
+                  </h3>
+                  <div className="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50/80 p-3 sm:p-3.5 rounded-xl border border-slate-200/70 whitespace-pre-line">
+                    {product.description}
+                  </div>
+                </div>
+              )}
+
               {/* Specifications */}
               {specsList.length > 0 && (
                 <div className="pt-2 border-t border-slate-100">
