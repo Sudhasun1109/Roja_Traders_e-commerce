@@ -28,8 +28,9 @@ export function convertGoogleDriveUrl(url) {
   return trimmed;
 }
 
+// High-res SVG Data URL that works 100% offline and never fails
 export const DEFAULT_PRODUCT_IMAGE =
-  'https://images.unsplash.com/photo-1542838132-92c53300491e?w=600&auto=format&fit=crop&q=80';
+  'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"><rect width="400" height="400" fill="%23f1f5f9"/><g fill="%23059669" opacity="0.85"><path d="M200 110c-25 0-45 20-45 45v15h90v-15c0-25-20-45-45-45zm-65 60h130l15 130H120l15-130z"/></g><text x="200" y="340" font-family="system-ui,-apple-system,sans-serif" font-size="16" font-weight="bold" fill="%23065f46" text-anchor="middle">Roja Traders</text></svg>';
 
 /**
  * Resolves any image URL (remote HTTPS, Google Drive, Data URLs, or backend relative /uploads/ path)
@@ -55,9 +56,16 @@ export function getImageUrl(url, fallback = DEFAULT_PRODUCT_IMAGE) {
   // Relative uploaded images (e.g. /uploads/image.webp or uploads/image.webp)
   if (trimmed.startsWith('/uploads') || trimmed.startsWith('uploads/')) {
     const normalized = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+    
+    // Resolve dynamic host in local network/development or Render production
+    const isProd = import.meta.env.PROD;
+    const defaultDevHost = typeof window !== 'undefined' && window.location?.hostname && window.location.hostname !== 'localhost'
+      ? `http://${window.location.hostname}:5000`
+      : 'http://localhost:5000';
+    
     const backendBase =
       import.meta.env.VITE_API_URL ||
-      (import.meta.env.PROD ? 'https://whatsapp-ecommerce-backend-y08o.onrender.com' : 'http://localhost:5000');
+      (isProd ? 'https://whatsapp-ecommerce-backend-y08o.onrender.com' : defaultDevHost);
     const cleanBase = backendBase ? backendBase.replace(/\/+$/, '') : '';
     return cleanBase ? `${cleanBase}${normalized}` : normalized;
   }

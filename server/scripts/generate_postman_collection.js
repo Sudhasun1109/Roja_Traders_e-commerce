@@ -9,7 +9,7 @@ const collection = {
     schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'
   },
   variable: [
-    { key: 'baseUrl', value: 'http://localhost:5000', type: 'string' },
+    { key: 'baseUrl', value: 'https://whatsapp-ecommerce-backend-y08o.onrender.com', type: 'string' },
     { key: 'adminToken', value: '', type: 'string' },
     { key: 'customerToken', value: '', type: 'string' }
   ],

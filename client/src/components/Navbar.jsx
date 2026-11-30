@@ -183,10 +183,10 @@ export default function Navbar() {
             })}
           </nav>
 
-          {/* Search Bar (Tablet / Laptop / Desktop - with guaranteed minimum width) */}
+          {/* Search Bar (Tablet / Laptop / Desktop - with shrink-0 guaranteed comfortable width) */}
           <div
             ref={desktopSearchRef}
-            className="hidden md:flex items-center flex-1 min-w-[200px] lg:min-w-[240px] xl:min-w-[280px] max-w-sm xl:max-w-md relative mx-1.5 lg:mx-3"
+            className="hidden md:flex items-center shrink-0 w-48 md:w-56 lg:w-72 xl:w-80 relative mx-1.5 lg:mx-3"
           >
             <form onSubmit={handleSearchSubmit} className="w-full relative">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -217,7 +217,7 @@ export default function Navbar() {
 
             {/* Desktop Suggestions Dropdown - minimum 340px width so it never squishes */}
             {showSuggestions && searchTerm.trim().length >= 1 && (
-              <div className="absolute top-full left-0 w-full min-w-[320px] lg:min-w-[360px] max-w-md mt-2 bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden z-50 text-left animate-fadeIn">
+              <div className="absolute top-full left-0 w-[320px] md:w-[360px] lg:w-[400px] mt-2 bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden z-50 text-left animate-fadeIn">
                 {isLoadingSuggestions ? (
                   <div className="p-3.5 text-center text-xs text-slate-400 flex items-center justify-center gap-2">
                     <Sparkles className="w-3.5 h-3.5 text-emerald-500 animate-spin" />
