@@ -282,6 +282,12 @@ export default function BannerManagement() {
           <p className="text-xs text-slate-500 mt-1">
             Manage promotional offer posters displayed in the auto-scrolling hero section on the homepage.
           </p>
+          <div className="mt-2 inline-flex items-center gap-2 px-3 py-1 bg-emerald-50 border border-emerald-200/80 rounded-xl text-[11px] text-emerald-900">
+            <span className="font-bold text-emerald-700">📐 Recommended Size:</span>
+            <span className="font-mono font-bold">1200 × 500 px</span>
+            <span className="text-slate-400">•</span>
+            <span className="text-slate-600">16:9 / 2.4:1 Widescreen Landscape (JPG, PNG, WebP)</span>
+          </div>
         </div>
 
         <button
@@ -538,7 +544,12 @@ export default function BannerManagement() {
 
               {/* Image Input & Upload */}
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Poster Image URL *</label>
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <label className="font-bold text-slate-700">Poster Image URL *</label>
+                  <span className="text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 rounded-full">
+                    Recommended: 1200 × 500 px (16:9)
+                  </span>
+                </div>
                 <div className="flex gap-2">
                   <input
                     type="text"
@@ -546,12 +557,12 @@ export default function BannerManagement() {
                     value={formData.image_url}
                     onChange={handleInputChange}
                     placeholder="https://... or upload local image file"
-                    className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-600 focus:outline-none font-mono"
+                    className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-600 focus:outline-none font-mono text-xs"
                     required
                   />
-                  <label className="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold flex items-center gap-1.5 cursor-pointer border border-slate-200">
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>{uploadingImage ? 'Uploading...' : 'Upload'}</span>
+                  <label className="px-3.5 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-xl font-bold flex items-center gap-1.5 cursor-pointer border border-emerald-200 transition-colors shrink-0">
+                    <Upload className="w-3.5 h-3.5 text-emerald-700" />
+                    <span>{uploadingImage ? 'Uploading...' : 'Upload Image'}</span>
                     <input
                       type="file"
                       accept="image/*"
@@ -561,7 +572,23 @@ export default function BannerManagement() {
                     />
                   </label>
                 </div>
-                <div className="flex items-center justify-between flex-wrap gap-1 mt-1 text-[11px] text-slate-400">
+
+                {/* Recommended Dimensions & Format Specifications Box */}
+                <div className="mt-2 p-2.5 bg-slate-50 border border-slate-200/80 rounded-xl flex items-start gap-2.5 text-[11px] text-slate-600">
+                  <span className="font-bold text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded-md shrink-0">
+                    📐 Poster Size Specs
+                  </span>
+                  <div className="space-y-0.5 min-w-0">
+                    <p>
+                      <strong>Ideal Dimensions:</strong> <span className="font-mono text-slate-900 font-bold">1200 × 500 px</span> (Ratio: <span className="font-semibold text-slate-800">16:9 / 2.4:1 Landscape Widescreen</span>).
+                    </p>
+                    <p className="text-[10px] text-slate-500">
+                      Supports JPG, PNG, WebP, & Google Drive links. Images are automatically optimized to fit perfectly on both mobile phones and desktop screens.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between flex-wrap gap-1 mt-1.5 text-[11px] text-slate-400">
                   <span>Supports local file upload, web URLs, and Google Drive links.</span>
                   {formData.image_url && formData.image_url.includes('googleusercontent.com/d/') && (
                     <span className="inline-flex items-center gap-1 font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
@@ -574,7 +601,7 @@ export default function BannerManagement() {
 
               {/* Image Live Preview */}
               {formData.image_url && (
-                <div className="h-32 rounded-2xl overflow-hidden border border-slate-200 relative bg-slate-900">
+                <div className="h-36 rounded-2xl overflow-hidden border border-slate-200 relative bg-slate-900">
                   <img
                     src={getImageUrl(formData.image_url)}
                     alt="Preview"
@@ -584,7 +611,11 @@ export default function BannerManagement() {
                       e.currentTarget.src = DEFAULT_PRODUCT_IMAGE;
                     }}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent p-3 flex flex-col justify-end text-white">
+                  {/* Aspect Ratio & Size indicator on preview */}
+                  <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-md text-[10px] font-mono font-bold text-emerald-300 border border-emerald-400/30">
+                    1200 × 500 px Preview
+                  </span>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent p-3 flex flex-col justify-end text-white pointer-events-none">
                     <span className="font-bold text-xs">{formData.title || 'Poster Title Preview'}</span>
                   </div>
                 </div>
