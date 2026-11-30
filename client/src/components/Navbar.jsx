@@ -484,9 +484,13 @@ export default function Navbar() {
                             className="w-full p-2 hover:bg-emerald-50 flex items-center gap-2.5 text-left cursor-pointer"
                           >
                             <img
-                              src={item.primary_image}
+                              src={getImageUrl(item.primary_image)}
                               alt={item.product_name}
                               className="w-8 h-8 rounded-lg object-cover bg-slate-100 shrink-0 border border-slate-200"
+                              onError={(e) => {
+                                e.currentTarget.onerror = null;
+                                e.currentTarget.src = DEFAULT_PRODUCT_IMAGE;
+                              }}
                             />
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between gap-1">

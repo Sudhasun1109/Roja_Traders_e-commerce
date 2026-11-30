@@ -299,10 +299,23 @@ async function createProduct(req, res, next) {
         const isPrimary = typeof item === 'object' && item.is_primary !== undefined ? !!item.is_primary : (i === 0);
         if (url && url.trim()) {
           const processedUrl = convertGoogleDriveUrl(url.trim());
-          await connection.execute(
-            'INSERT INTO product_images (product_id, image_url, is_primary) VALUES (?, ?, ?)',
-            [productId, processedUrl, isPrimary]
-          );
+          try {
+            await connection.execute(
+              'INSERT INTO product_images (product_id, image_url, is_primary) VALUES (?, ?, ?)',
+              [productId, processedUrl, isPrimary]
+            );
+          } catch (insertImgErr) {
+            if (insertImgErr.code === 'ER_DATA_TOO_LONG' || insertImgErr.message?.includes('Data too long')) {
+              console.log('🔄 Upgrading product_images.image_url to LONGTEXT...');
+              await connection.query('ALTER TABLE product_images MODIFY COLUMN image_url LONGTEXT NOT NULL');
+              await connection.execute(
+                'INSERT INTO product_images (product_id, image_url, is_primary) VALUES (?, ?, ?)',
+                [productId, processedUrl, isPrimary]
+              );
+            } else {
+              throw insertImgErr;
+            }
+          }
         }
       }
     }
@@ -415,10 +428,23 @@ async function updateProduct(req, res, next) {
         const isPrimary = typeof item === 'object' && item.is_primary !== undefined ? !!item.is_primary : (i === 0);
         if (url && url.trim()) {
           const processedUrl = convertGoogleDriveUrl(url.trim());
-          await connection.execute(
-            'INSERT INTO product_images (product_id, image_url, is_primary) VALUES (?, ?, ?)',
-            [id, processedUrl, isPrimary]
-          );
+          try {
+            await connection.execute(
+              'INSERT INTO product_images (product_id, image_url, is_primary) VALUES (?, ?, ?)',
+              [id, processedUrl, isPrimary]
+            );
+          } catch (insertImgErr) {
+            if (insertImgErr.code === 'ER_DATA_TOO_LONG' || insertImgErr.message?.includes('Data too long')) {
+              console.log('🔄 Upgrading product_images.image_url to LONGTEXT in updateProduct...');
+              await connection.query('ALTER TABLE product_images MODIFY COLUMN image_url LONGTEXT NOT NULL');
+              await connection.execute(
+                'INSERT INTO product_images (product_id, image_url, is_primary) VALUES (?, ?, ?)',
+                [id, processedUrl, isPrimary]
+              );
+            } else {
+              throw insertImgErr;
+            }
+          }
         }
       }
     }

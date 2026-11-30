@@ -189,34 +189,67 @@ export default function ProductManagement() {
     }));
   };
 
-  // Image File Upload via API
+  // Image File Upload via Client-side compression & Server Sync
   const handleFileUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const data = new FormData();
-    data.append('image', file);
-
     setUploadingImage(true);
     try {
-      const res = await api.post('/upload/single', data, {
-        headers: { 'Content-Type': 'multipart/form-data' }
+      // 1. Compress image to lightweight WebP Data URL for instant preview and permanent database persistence
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let { width, height } = img;
+            const maxDim = 1000;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            const compressed = canvas.toDataURL('image/webp', 0.8);
+            resolve(compressed);
+          };
+          img.onerror = reject;
+          img.src = event.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
       });
-      const uploadedUrl = res.data?.url || res.data?.imageUrl;
-      if (uploadedUrl) {
-        setFormData((prev) => ({
-          ...prev,
-          images: [
-            ...prev.images,
-            { image_url: uploadedUrl, is_primary: prev.images.length === 0 }
-          ]
-        }));
-        success('Image uploaded successfully');
-      }
+
+      // 2. Also send file to server upload endpoint as background backup
+      try {
+        const data = new FormData();
+        data.append('image', file);
+        api.post('/upload/single', data, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        }).catch(() => {});
+      } catch (upErr) {}
+
+      setFormData((prev) => ({
+        ...prev,
+        images: [
+          ...prev.images,
+          { image_url: dataUrl, is_primary: prev.images.length === 0 }
+        ]
+      }));
+      success('Image uploaded successfully');
     } catch (err) {
       error(err.message || 'Image upload failed');
     } finally {
       setUploadingImage(false);
+      e.target.value = '';
     }
   };
 
@@ -732,7 +765,15 @@ export default function ProductManagement() {
                         img.is_primary ? 'border-emerald-600 ring-2 ring-emerald-500/20' : 'border-gray-200'
                       }`}
                     >
-                      <img src={img.image_url} alt="product" className="w-full h-full object-cover" />
+                      <img
+                        src={getImageUrl(img.image_url)}
+                        alt="product"
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = DEFAULT_PRODUCT_IMAGE;
+                        }}
+                      />
                       <div className="absolute inset-x-0 bottom-0 bg-black/60 p-1 flex items-center justify-between text-[10px] text-white">
                         <button
                           type="button"

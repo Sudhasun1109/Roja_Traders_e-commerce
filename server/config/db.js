@@ -96,6 +96,14 @@ async function initDatabaseSchema() {
       console.warn("⚠️ Check/alter offer_banners image_url:", bannerColErr.message);
     }
 
+    // 6. Ensure product_images image_url is LONGTEXT NOT NULL to support high-resolution base64 data URLs & long links
+    try {
+      await connection.query("ALTER TABLE product_images MODIFY COLUMN image_url LONGTEXT NOT NULL");
+      console.log("✅ Verified product_images.image_url is LONGTEXT");
+    } catch (prodColErr) {
+      console.warn("⚠️ Check/alter product_images image_url:", prodColErr.message);
+    }
+
     connection.release();
     console.log('✅ Database schema verified and up to date.');
   } catch (error) {

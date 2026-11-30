@@ -21,6 +21,7 @@ import { Link } from 'react-router-dom';
 import api from '../services/api';
 import { useToast } from '../context/ToastContext';
 import Pagination from '../components/Pagination';
+import { getImageUrl, DEFAULT_PRODUCT_IMAGE } from '../utils/urlHelper';
 
 export default function EnquiryManagement() {
   const { success, error } = useToast();
@@ -550,9 +551,13 @@ export default function EnquiryManagement() {
                   <div key={it.id} className="py-2.5 flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2.5">
                       <img
-                        src={it.image_url || 'https://via.placeholder.com/60'}
+                        src={getImageUrl(it.image_url)}
                         alt={it.product_name}
                         className="w-10 h-10 object-cover rounded-xl bg-slate-100 border border-slate-200/80"
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = DEFAULT_PRODUCT_IMAGE;
+                        }}
                       />
                       <div>
                         <p className="font-bold text-slate-900 line-clamp-1">{it.product_name}</p>
