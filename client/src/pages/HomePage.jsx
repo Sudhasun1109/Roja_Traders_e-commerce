@@ -58,9 +58,9 @@ export default function HomePage() {
   const hasOffers = banners.length > 0;
 
   return (
-    <div className="space-y-12 sm:space-y-16 pb-20">
+    <div className="space-y-12 sm:space-y-16 pb-20 w-full max-w-full overflow-hidden">
       {/* 1. Hero Section: Left Text + Right Auto-scrolling Offer Posters, OR Centered when Offers are OFF */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-emerald-950 via-slate-900 to-slate-950 text-white pt-10 sm:pt-14 pb-8 sm:pb-10 border-b border-emerald-900/30">
+      <section className="relative overflow-hidden bg-gradient-to-br from-emerald-950 via-slate-900 to-slate-950 text-white pt-10 sm:pt-14 pb-8 sm:pb-10 border-b border-emerald-900/30 w-full max-w-full">
         {/* Glow ambient background effects */}
         <div className="absolute top-0 left-1/4 w-[500px] h-[350px] bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute top-12 right-12 w-80 h-80 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -179,8 +179,8 @@ export default function HomePage() {
 
         {/* Auto-scrolling Products Showcase Strip inside Header Section */}
         {featuredProducts.length > 0 && (
-          <div className="mt-8 sm:mt-10 pt-5 border-t border-white/10 relative z-10">
-            <div className="overflow-hidden relative w-full [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+          <div className="mt-8 sm:mt-10 pt-5 border-t border-white/10 relative z-10 w-full max-w-full overflow-hidden">
+            <div className="overflow-hidden relative w-full max-w-full [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
               <div className="animate-marquee-slow flex gap-4 py-2">
                 {featuredProducts.map((prod, idx) => (
                   <Link
@@ -302,69 +302,83 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* 3. Contact Us Section */}
-      <section id="contact" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 scroll-mt-24">
-        <div className="bg-white border border-slate-200/80 rounded-3xl p-8 sm:p-12 shadow-sm relative overflow-hidden">
+      {/* 3. Contact Us Section - Highly Compact on Mobile (~1/4 Size), Full Richness on Desktop */}
+      <section id="contact" className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 scroll-mt-24 w-full max-w-full overflow-hidden">
+        <div className="bg-white border border-slate-200/80 rounded-2xl sm:rounded-3xl p-4 sm:p-8 md:p-10 shadow-xs relative overflow-hidden">
           <div className="absolute top-0 right-0 w-80 h-80 bg-emerald-50 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center relative z-10">
-            <div className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-8 lg:gap-10 items-center relative z-10">
+            <div className="space-y-3 sm:space-y-5">
               <div>
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-                  Get In Touch
-                </span>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-3">
-                  Have Questions or Bulk Order Inquiries?
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/50">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                    Get In Touch
+                  </span>
+                  <span className="text-[11px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200/60 sm:hidden">
+                    Direct Support
+                  </span>
+                </div>
+                <h2 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight mt-1 sm:mt-2">
+                  Have Questions or Bulk Orders?
                 </h2>
               </div>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Whether you need wholesale volume pricing, custom packaging, or specific product availability, our team in Madurai is ready to assist you right away.
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed hidden sm:block">
+                Whether you need wholesale volume pricing, custom packaging, or specific product availability, our team in Avinashi / Tiruppur is ready to assist you right away.
               </p>
 
-              <div className="space-y-3.5 text-xs sm:text-sm text-slate-700">
-                <div className="flex items-center gap-3.5 p-3 rounded-2xl bg-slate-50 border border-slate-100">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
-                    <Phone className="w-4 h-4" />
+              {/* 3 Contact Quick-Access Items: Compact Horizontal Grid on Mobile, Full Cards on Desktop */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 text-xs text-slate-700">
+                <a
+                  href={`tel:${(whatsappNumber || settings.contact_number || '9597993402').replace(/[^0-9]/g, '')}`}
+                  className="flex items-center gap-2.5 p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-slate-50 hover:bg-emerald-50/60 border border-slate-100 hover:border-emerald-200 transition-colors"
+                >
+                  <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+                    <Phone className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   </div>
-                  <div>
-                    <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Direct Call / WhatsApp</p>
-                    <p className="font-bold text-slate-900">{whatsappNumber || settings.contact_number || '+91 98765 43210'}</p>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[9px] sm:text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Phone / WhatsApp</p>
+                    <p className="font-bold text-slate-900 text-xs sm:text-xs truncate">{whatsappNumber || settings.contact_number || '+91 95979 93402'}</p>
+                  </div>
+                </a>
+
+                <div className="flex items-center gap-2.5 p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-slate-50 border border-slate-100">
+                  <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+                    <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[9px] sm:text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Location</p>
+                    <p className="font-bold text-slate-900 text-xs sm:text-xs truncate">{settings.address || 'Avinashi, Tamil Nadu'}</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3.5 p-3 rounded-2xl bg-slate-50 border border-slate-100">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
-                    <Mail className="w-4 h-4" />
+                <a
+                  href={`mailto:${settings.email || 'sudhasunt2006@gmail.com'}`}
+                  className="flex items-center gap-2.5 p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-slate-50 hover:bg-emerald-50/60 border border-slate-100 hover:border-emerald-200 transition-colors"
+                >
+                  <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+                    <Mail className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   </div>
-                  <div>
-                    <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Email Us</p>
-                    <p className="font-bold text-slate-900">{settings.email || 'support@showcasekart.com'}</p>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[9px] sm:text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Email</p>
+                    <p className="font-bold text-slate-900 text-xs sm:text-xs truncate">{settings.email || 'sudhasunt2006@gmail.com'}</p>
                   </div>
-                </div>
-
-                <div className="flex items-center gap-3.5 p-3 rounded-2xl bg-slate-50 border border-slate-100">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
-                    <MapPin className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Store Location</p>
-                    <p className="font-bold text-slate-900">{settings.address || 'Madurai / Chennai, Tamil Nadu, India'}</p>
-                  </div>
-                </div>
+                </a>
               </div>
 
-              <div className="pt-2">
+              {/* Action Button: Compact CTA */}
+              <div className="pt-1">
                 <button
                   onClick={handleOpenWhatsApp}
-                  className="inline-flex items-center gap-2.5 py-3.5 px-7 rounded-2xl bg-[#25D366] hover:bg-[#1fb858] text-white text-sm font-bold shadow-lg shadow-emerald-950/15 hover:shadow-xl transition-all transform hover:-translate-y-0.5 active:scale-95"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 py-2.5 px-6 rounded-xl sm:rounded-2xl bg-[#25D366] hover:bg-[#1fb858] text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-950/15 transition-all transform active:scale-95 cursor-pointer"
                 >
                   <MessageCircle className="w-4 h-4 fill-white stroke-none" />
-                  <span>Start WhatsApp Chat Now</span>
+                  <span>Start WhatsApp Chat</span>
                 </button>
               </div>
             </div>
 
-            <div className="bg-slate-50/80 p-6 sm:p-8 rounded-3xl border border-slate-200/80 space-y-4">
+            {/* Ordering Guide: Shown in full on Desktop, and as a tight 1-line strip on Mobile */}
+            <div className="hidden lg:block bg-slate-50/80 p-6 sm:p-8 rounded-3xl border border-slate-200/80 space-y-4">
               <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-emerald-500" />
                 Customer-Friendly Ordering Process

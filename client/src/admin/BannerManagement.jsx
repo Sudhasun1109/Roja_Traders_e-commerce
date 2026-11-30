@@ -151,23 +151,51 @@ export default function BannerManagement() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const uploadData = new FormData();
-    uploadData.append('image', file);
-
     setUploadingImage(true);
     try {
-      const res = await api.post('/upload/single', uploadData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
+      // 1. Read and compress image client-side to ensure persistent Data URL in database (never lost on server restart)
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let { width, height } = img;
+            const maxDim = 1200;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            const compressed = canvas.toDataURL('image/webp', 0.82);
+            resolve(compressed);
+          };
+          img.onerror = reject;
+          img.src = event.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
       });
-      const uploadedUrl = res.data?.url || res.data?.imageUrl;
-      if (uploadedUrl) {
-        setFormData((prev) => ({ ...prev, image_url: uploadedUrl }));
-        success('Poster image uploaded successfully!');
-      } else {
-        error('Uploaded image URL not found in server response');
-      }
+
+      setFormData((prev) => ({ ...prev, image_url: dataUrl }));
+      success('Poster image uploaded & prepared successfully!');
+
+      // 2. Also send to server upload endpoint as fallback
+      const uploadData = new FormData();
+      uploadData.append('image', file);
+      api.post('/upload/single', uploadData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      }).catch(() => {});
     } catch (err) {
-      error(err.message || 'Failed to upload image file');
+      error(err.message || 'Failed to process image file');
     } finally {
       setUploadingImage(false);
     }

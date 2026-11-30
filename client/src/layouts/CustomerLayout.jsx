@@ -13,11 +13,6 @@ import SplashScreen from '../components/SplashScreen';
 export default function CustomerLayout() {
   const { isAdminLoggedIn } = useAuth();
 
-  // If administrator is logged in, restrict to Admin Console only (do not show customer store)
-  if (isAdminLoggedIn) {
-    return <Navigate to="/admin/dashboard" replace />;
-  }
-
   return (
     <div className="min-h-screen flex flex-col bg-gray-50 overflow-x-hidden w-full max-w-full">
       <SplashScreen />

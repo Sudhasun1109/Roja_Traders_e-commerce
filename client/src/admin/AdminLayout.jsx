@@ -52,7 +52,13 @@ export default function AdminLayout() {
 
   const handleLogout = () => {
     adminLogout();
-    navigate('/admin/login');
+    navigate('/login');
+  };
+
+  const handleBackToStore = (e) => {
+    if (e) e.preventDefault();
+    adminLogout();
+    navigate('/');
   };
 
   const navItems = [
@@ -88,14 +94,13 @@ export default function AdminLayout() {
             <span>{onlineCustomers} Online</span>
           </div>
 
-          <Link
-            to="/"
-            target="_blank"
-            className="p-2 text-gray-400 hover:text-white"
-            title="View Live Store"
+          <button
+            onClick={handleBackToStore}
+            className="p-2 text-gray-400 hover:text-white cursor-pointer"
+            title="Back to Customer Store (Log Out Admin)"
           >
             <Store className="w-5 h-5" />
-          </Link>
+          </button>
           <button
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
             className="p-2 text-gray-400 hover:text-white"
@@ -159,14 +164,13 @@ export default function AdminLayout() {
 
         {/* Bottom User Area */}
         <div className="p-4 border-t border-gray-800 space-y-3">
-          <Link
-            to="/"
-            target="_blank"
-            className="flex items-center justify-center gap-2 w-full py-2 px-3 rounded-xl bg-gray-800 hover:bg-gray-700 text-white text-xs font-semibold transition-colors"
+          <button
+            onClick={handleBackToStore}
+            className="flex items-center justify-center gap-2 w-full py-2 px-3 rounded-xl bg-gray-800 hover:bg-gray-700 text-white text-xs font-semibold transition-colors cursor-pointer"
           >
             <Store className="w-4 h-4 text-emerald-400" />
-            <span>Visit Live Store</span>
-          </Link>
+            <span>Back to Store</span>
+          </button>
 
           <div className="flex items-center justify-between pt-2">
             <div className="flex items-center gap-2">
@@ -230,14 +234,13 @@ export default function AdminLayout() {
               <span>{onlineCustomers} Customer Online</span>
             </div>
 
-            <Link
-              to="/"
-              target="_blank"
-              className="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors"
+            <button
+              onClick={handleBackToStore}
+              className="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors cursor-pointer"
             >
               <Store className="w-4 h-4" />
-              <span>Customer Storefront</span>
-            </Link>
+              <span>Back to Store</span>
+            </button>
 
             <div className="h-6 w-px bg-gray-200" />
 

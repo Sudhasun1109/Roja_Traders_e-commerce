@@ -173,9 +173,9 @@ export default function ProductDetailPage() {
   const specsList = Object.entries(product.specifications || {});
 
   return (
-    <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-3 sm:py-8 space-y-6 sm:space-y-8">
+    <div className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-2 sm:py-8 space-y-3 sm:space-y-8 w-full max-w-full overflow-hidden">
       {/* Breadcrumb */}
-      <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-500">
+      <div className="flex items-center gap-1.5 text-[10px] sm:text-xs text-slate-500">
         <Link to="/" className="hover:text-emerald-700 transition-colors">
           Home
         </Link>
@@ -188,12 +188,12 @@ export default function ProductDetailPage() {
       </div>
 
       {/* Main Product Showcase Card */}
-      <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-xs p-3.5 sm:p-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 lg:gap-10">
+      <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-xs p-2.5 sm:p-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-8 lg:gap-10">
           {/* Images Section */}
-          <div className="lg:col-span-6 space-y-2.5 sm:space-y-4">
-            {/* Primary Responsive Image Container */}
-            <div className="relative w-full h-56 sm:h-72 lg:h-auto lg:aspect-square rounded-2xl bg-slate-50/90 overflow-hidden border border-slate-200/80 shadow-2xs group flex items-center justify-center p-2.5 sm:p-4">
+          <div className="lg:col-span-6 space-y-2 sm:space-y-4">
+            {/* Primary Responsive Image Container - Fits compactly in mobile viewport */}
+            <div className="relative w-full h-44 sm:h-72 lg:h-auto lg:aspect-square rounded-xl sm:rounded-2xl bg-slate-50/90 overflow-hidden border border-slate-200/80 shadow-2xs group flex items-center justify-center p-2 sm:p-4">
               <img
                 src={getImageUrl(selectedImage)}
                 alt={product.product_name}
@@ -206,12 +206,12 @@ export default function ProductDetailPage() {
 
               {/* Badges on Top of Image */}
               {isOutOfStock ? (
-                <div className="absolute top-2.5 left-2.5 sm:top-4 sm:left-4 bg-red-600 text-white font-extrabold text-[10px] sm:text-xs px-2.5 py-1 rounded-full shadow-lg border border-red-500 uppercase tracking-wider flex items-center gap-1 z-10">
+                <div className="absolute top-2 left-2 sm:top-4 sm:left-4 bg-red-600 text-white font-extrabold text-[9px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full shadow-lg border border-red-500 uppercase tracking-wider flex items-center gap-1 z-10">
                   <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
                   Out of Stock
                 </div>
               ) : discountPercent ? (
-                <div className="absolute top-2.5 left-2.5 sm:top-4 sm:left-4 bg-rose-500 text-white font-extrabold text-[10px] sm:text-xs px-2.5 py-0.5 rounded-full shadow-md z-10">
+                <div className="absolute top-2 left-2 sm:top-4 sm:left-4 bg-rose-500 text-white font-extrabold text-[9px] sm:text-xs px-2 py-0.5 rounded-full shadow-md z-10">
                   {discountPercent}% OFF
                 </div>
               ) : null}
@@ -219,7 +219,7 @@ export default function ProductDetailPage() {
               {/* Red banner directly on top of image when Out of Stock */}
               {isOutOfStock && (
                 <div className="absolute inset-0 bg-slate-950/40 backdrop-blur-[1px] flex items-center justify-center p-3 z-10 pointer-events-none">
-                  <span className="bg-red-600 text-white text-sm sm:text-lg font-black px-4 sm:px-6 py-2 rounded-xl sm:rounded-2xl uppercase tracking-wider shadow-2xl border border-red-400">
+                  <span className="bg-red-600 text-white text-xs sm:text-lg font-black px-3 sm:px-6 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl uppercase tracking-wider shadow-2xl border border-red-400">
                     Out of Stock
                   </span>
                 </div>
@@ -233,7 +233,7 @@ export default function ProductDetailPage() {
                   <button
                     key={img.id}
                     onClick={() => setSelectedImage(img.image_url)}
-                    className={`relative w-14 h-14 sm:w-20 sm:h-20 rounded-xl overflow-hidden shrink-0 border-2 transition-all cursor-pointer ${
+                    className={`relative w-12 h-12 sm:w-20 sm:h-20 rounded-lg sm:rounded-xl overflow-hidden shrink-0 border-2 transition-all cursor-pointer ${
                       selectedImage === img.image_url
                         ? 'border-emerald-600 ring-2 ring-emerald-500/20 shadow-sm'
                         : 'border-slate-200 hover:border-slate-300 opacity-70 hover:opacity-100'
@@ -255,22 +255,22 @@ export default function ProductDetailPage() {
           </div>
 
           {/* Product Details Section */}
-          <div className="lg:col-span-6 flex flex-col justify-between space-y-3.5 sm:space-y-6">
-            <div className="space-y-3 sm:space-y-4">
+          <div className="lg:col-span-6 flex flex-col justify-between space-y-2.5 sm:space-y-6">
+            <div className="space-y-2 sm:space-y-4">
               {/* Category & Stock Status in a Single Header Row */}
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] sm:text-xs font-bold text-emerald-800 uppercase tracking-wider bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/50">
+                <span className="text-[10px] sm:text-xs font-bold text-emerald-800 uppercase tracking-wider bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/50">
                   {product.category_name}
                 </span>
 
                 {isOutOfStock ? (
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10px] sm:text-xs font-bold border border-rose-100">
-                    <PackageX className="w-3.5 h-3.5" />
+                  <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10px] sm:text-xs font-bold border border-rose-100">
+                    <PackageX className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                     <span>Out of Stock</span>
                   </div>
                 ) : (
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10px] sm:text-xs font-bold border border-emerald-200/60">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                  <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10px] sm:text-xs font-bold border border-emerald-200/60">
+                    <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-600" />
                     <span>In Stock</span>
                   </div>
                 )}
@@ -278,20 +278,20 @@ export default function ProductDetailPage() {
 
               {/* Title & Tamil Name */}
               <div>
-                <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 tracking-tight leading-tight">
+                <h1 className="text-lg sm:text-2xl lg:text-3xl font-black text-slate-900 tracking-tight leading-tight">
                   {product.product_name}
                 </h1>
                 {product.tamil_name && (
-                  <p className="text-xs sm:text-sm font-semibold text-emerald-700 mt-0.5">
+                  <p className="text-[11px] sm:text-sm font-semibold text-emerald-700 mt-0.5">
                     {product.tamil_name}
                   </p>
                 )}
               </div>
 
               {/* Price & Quantity Selector on a Single Row on Mobile */}
-              <div className="flex items-center justify-between gap-2 py-2 border-y border-slate-100">
-                <div className="flex items-baseline gap-2">
-                  <span className="text-2xl sm:text-3xl font-black text-slate-900">
+              <div className="flex items-center justify-between gap-2 py-1.5 border-y border-slate-100">
+                <div className="flex items-baseline gap-1.5 sm:gap-2">
+                  <span className="text-xl sm:text-3xl font-black text-slate-900">
                     ₹{parseFloat(effectivePrice).toLocaleString('en-IN')}
                   </span>
                   {discountPercent ? (
@@ -299,7 +299,7 @@ export default function ProductDetailPage() {
                       <span className="text-xs sm:text-base text-slate-400 line-through">
                         ₹{parseFloat(product.price).toLocaleString('en-IN')}
                       </span>
-                      <span className="text-[10px] sm:text-xs font-bold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded">
+                      <span className="text-[9px] sm:text-xs font-bold text-rose-600 bg-rose-50 px-1.5 py-0.2 rounded">
                         {discountPercent}% OFF
                       </span>
                     </>
@@ -309,23 +309,23 @@ export default function ProductDetailPage() {
                 {/* Inline Quantity selector */}
                 {!isOutOfStock && (
                   <div className="flex items-center gap-1.5">
-                    <div className="flex items-center border border-slate-200 bg-slate-50 rounded-xl overflow-hidden shadow-2xs">
+                    <div className="flex items-center border border-slate-200 bg-slate-50 rounded-lg sm:rounded-xl overflow-hidden shadow-2xs">
                       <button
                         onClick={handleDecrement}
                         disabled={quantity <= 1}
-                        className="p-1.5 px-2.5 hover:bg-slate-200 text-slate-600 disabled:opacity-30 transition-colors cursor-pointer"
+                        className="p-1 px-2 sm:p-1.5 sm:px-2.5 hover:bg-slate-200 text-slate-600 disabled:opacity-30 transition-colors cursor-pointer"
                         aria-label="Decrease quantity"
                       >
-                        <Minus className="w-3.5 h-3.5" />
+                        <Minus className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                       </button>
-                      <span className="px-2.5 text-xs sm:text-sm font-bold text-slate-900 font-mono">{quantity}</span>
+                      <span className="px-2 text-xs sm:text-sm font-bold text-slate-900 font-mono">{quantity}</span>
                       <button
                         onClick={handleIncrement}
                         disabled={quantity >= product.stock_quantity}
-                        className="p-1.5 px-2.5 hover:bg-slate-200 text-slate-600 disabled:opacity-30 transition-colors cursor-pointer"
+                        className="p-1 px-2 sm:p-1.5 sm:px-2.5 hover:bg-slate-200 text-slate-600 disabled:opacity-30 transition-colors cursor-pointer"
                         aria-label="Increase quantity"
                       >
-                        <Plus className="w-3.5 h-3.5" />
+                        <Plus className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                       </button>
                     </div>
                   </div>
@@ -333,12 +333,12 @@ export default function ProductDetailPage() {
               </div>
 
               {/* Action Buttons: 2-Column Grid on Mobile for Maximum Accessibility */}
-              <div className="space-y-2 pt-1">
+              <div className="space-y-1.5 sm:space-y-2 pt-0.5">
                 <div className="grid grid-cols-2 gap-2 sm:gap-3">
                   <button
                     onClick={handleAddToCart}
                     disabled={isOutOfStock || isCooldown}
-                    className={`flex items-center justify-center gap-1.5 py-2.5 sm:py-3.5 px-2.5 sm:px-6 rounded-xl sm:rounded-2xl font-bold text-xs sm:text-sm transition-all cursor-pointer ${
+                    className={`flex items-center justify-center gap-1.5 py-2 sm:py-3.5 px-2 sm:px-6 rounded-xl sm:rounded-2xl font-bold text-xs sm:text-sm transition-all cursor-pointer ${
                       isCooldown
                         ? 'bg-emerald-50 border-2 border-emerald-400 text-emerald-800 cursor-not-allowed shadow-inner'
                         : isOutOfStock
@@ -363,16 +363,16 @@ export default function ProductDetailPage() {
                   <button
                     onClick={handleWhatsAppOrder}
                     disabled={isOutOfStock || isSubmittingEnquiry}
-                    className="flex items-center justify-center gap-1.5 py-2.5 sm:py-3.5 px-2.5 sm:px-6 rounded-xl sm:rounded-2xl bg-[#25D366] hover:bg-[#1fb858] text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-500/20 active:scale-98 disabled:opacity-40 transition-all cursor-pointer"
+                    className="flex items-center justify-center gap-1.5 py-2 sm:py-3.5 px-2 sm:px-6 rounded-xl sm:rounded-2xl bg-[#25D366] hover:bg-[#1fb858] text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-500/20 active:scale-98 disabled:opacity-40 transition-all cursor-pointer"
                   >
                     <MessageCircle className="w-3.5 h-3.5 fill-white stroke-none" />
-                    <span>{isSubmittingEnquiry ? 'Preparing...' : 'Order on WhatsApp'}</span>
+                    <span>{isSubmittingEnquiry ? 'Preparing...' : 'Order WhatsApp'}</span>
                   </button>
                 </div>
 
                 {/* Micro-Notice */}
-                <div className="p-2 sm:p-2.5 bg-emerald-50/70 border border-emerald-200/50 rounded-xl text-[10px] sm:text-[11px] text-emerald-900 flex items-center justify-center gap-2 text-center">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                <div className="p-1.5 sm:p-2.5 bg-emerald-50/70 border border-emerald-200/50 rounded-lg sm:rounded-xl text-[9px] sm:text-[11px] text-emerald-900 flex items-center justify-center gap-1.5 sm:gap-2 text-center">
+                  <ShieldCheck className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-700 shrink-0" />
                   <span>No card payment required · Verified direct delivery on WhatsApp</span>
                 </div>
               </div>

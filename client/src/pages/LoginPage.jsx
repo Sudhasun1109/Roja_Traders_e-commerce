@@ -67,15 +67,15 @@ export default function LoginPage() {
     verifyForgotPasswordMobile,
     changePasswordDirect,
     isCustomerLoggedIn,
-    isAdminLoggedIn
+    isAdminLoggedIn,
+    adminLogout
   } = useAuth();
 
-  // If already logged in as admin, redirect directly to admin dashboard
-  useEffect(() => {
-    if (isAdminLoggedIn) {
-      navigate('/admin/dashboard', { replace: true });
-    }
-  }, [isAdminLoggedIn, navigate]);
+  const handleBackToStore = (e) => {
+    if (e) e.preventDefault();
+    adminLogout();
+    navigate('/');
+  };
 
   // Redirect parameter: if user tried ordering without being logged in
   const isOrderRedirect = searchParams.get('redirect') === 'order';
@@ -384,13 +384,13 @@ export default function LoginPage() {
 
       {/* Top Mobile Bar (Visible on mobile only) */}
       <div className="lg:hidden p-4 bg-white border-b border-slate-200/80 flex items-center justify-between sticky top-0 z-30 shadow-2xs">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-emerald-700 transition-colors"
+        <button
+          onClick={handleBackToStore}
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-emerald-700 transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4 text-emerald-600" />
           <span>Back to Store</span>
-        </Link>
+        </button>
         <div className="flex items-center gap-2">
           <RoyalLogo className="w-7 h-7" />
           <span className="text-sm font-black text-slate-900 tracking-tight">Roja Traders</span>
@@ -409,13 +409,13 @@ export default function LoginPage() {
 
           {/* Left Side Header */}
           <div className="relative z-10 flex items-center justify-between">
-            <Link
-              to="/"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-white backdrop-blur-md transition-all hover:-translate-x-0.5"
+            <button
+              onClick={handleBackToStore}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-white backdrop-blur-md transition-all hover:-translate-x-0.5 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5 text-emerald-400" />
               <span>Back to Store</span>
-            </Link>
+            </button>
 
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/25 text-emerald-300 text-xs font-semibold backdrop-blur-md">
               <span className="w-2 h-2 rounded-full bg-[#25D366] animate-ping" />

@@ -296,7 +296,7 @@ export default function Navbar() {
             {isAdmin && (
               <Link
                 to="/admin/dashboard"
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold text-emerald-900 bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 transition-all shadow-2xs"
+                className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold text-emerald-900 bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 transition-all shadow-2xs"
                 title="Go to Admin Dashboard"
               >
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
@@ -309,7 +309,7 @@ export default function Navbar() {
               <div className="relative">
                 <button
                   onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                  className="hidden sm:inline-flex items-center gap-2 py-1.5 px-3 bg-emerald-50 hover:bg-emerald-100/80 rounded-full text-xs font-bold text-emerald-900 border border-emerald-200 transition-all cursor-pointer shadow-2xs"
+                  className="hidden md:inline-flex items-center gap-2 py-1.5 px-3 bg-emerald-50 hover:bg-emerald-100/80 rounded-full text-xs font-bold text-emerald-900 border border-emerald-200 transition-all cursor-pointer shadow-2xs"
                   title="Account Details"
                 >
                   <div className="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center font-black text-[10px] shadow-xs">
@@ -386,7 +386,7 @@ export default function Navbar() {
             ) : (
               <Link
                 to="/login"
-                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-700 hover:text-emerald-700 hover:bg-slate-100 transition-colors border border-slate-200/80"
+                className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-700 hover:text-emerald-700 hover:bg-slate-100 transition-colors border border-slate-200/80"
               >
                 <User className="w-3.5 h-3.5 text-emerald-600" />
                 <span>Login</span>
@@ -534,7 +534,7 @@ export default function Navbar() {
             {/* Shopping Cart Button (Desktop & Tablet; mobile users access cart via fixed BottomNav) */}
             <button
               onClick={openCart}
-              className="hidden sm:flex relative items-center gap-2 py-2 px-3 sm:px-3.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/80 rounded-2xl transition-all shadow-xs cursor-pointer group"
+              className="hidden md:flex relative items-center gap-2 py-2 px-3 sm:px-3.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/80 rounded-2xl transition-all shadow-xs cursor-pointer group"
               aria-label="Shopping Cart"
             >
               <ShoppingBag className="w-4 h-4 sm:w-4.5 sm:h-4.5 group-hover:scale-110 transition-transform" />
