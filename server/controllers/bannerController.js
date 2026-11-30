@@ -66,22 +66,50 @@ async function createBanner(req, res, next) {
 
     const processedImageUrl = convertGoogleDriveUrl(image_url);
 
-    const [result] = await pool.execute(
-      `INSERT INTO offer_banners 
-        (title, subtitle, badge_text, discount_tag, image_url, link_url, button_text, display_order, is_active)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        title.trim(),
-        subtitle ? subtitle.trim() : null,
-        badge_text ? badge_text.trim() : 'SPECIAL OFFER',
-        discount_tag ? discount_tag.trim() : null,
-        processedImageUrl,
-        link_url ? link_url.trim() : '/products',
-        button_text ? button_text.trim() : 'Order on WhatsApp',
-        parseInt(display_order || 0, 10),
-        is_active !== undefined ? Boolean(is_active) : true
-      ]
-    );
+    let result;
+    try {
+      const [insertResult] = await pool.execute(
+        `INSERT INTO offer_banners 
+          (title, subtitle, badge_text, discount_tag, image_url, link_url, button_text, display_order, is_active)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          title.trim(),
+          subtitle ? subtitle.trim() : null,
+          badge_text ? badge_text.trim() : 'SPECIAL OFFER',
+          discount_tag ? discount_tag.trim() : null,
+          processedImageUrl,
+          link_url ? link_url.trim() : '/products',
+          button_text ? button_text.trim() : 'Order on WhatsApp',
+          parseInt(display_order || 0, 10),
+          is_active !== undefined ? Boolean(is_active) : true
+        ]
+      );
+      result = insertResult;
+    } catch (insertErr) {
+      if (insertErr.code === 'ER_DATA_TOO_LONG' || insertErr.message?.includes('Data too long')) {
+        console.log('🔄 ER_DATA_TOO_LONG detected. Upgrading offer_banners.image_url to LONGTEXT...');
+        await pool.query('ALTER TABLE offer_banners MODIFY COLUMN image_url LONGTEXT NOT NULL');
+        const [retryResult] = await pool.execute(
+          `INSERT INTO offer_banners 
+            (title, subtitle, badge_text, discount_tag, image_url, link_url, button_text, display_order, is_active)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            title.trim(),
+            subtitle ? subtitle.trim() : null,
+            badge_text ? badge_text.trim() : 'SPECIAL OFFER',
+            discount_tag ? discount_tag.trim() : null,
+            processedImageUrl,
+            link_url ? link_url.trim() : '/products',
+            button_text ? button_text.trim() : 'Order on WhatsApp',
+            parseInt(display_order || 0, 10),
+            is_active !== undefined ? Boolean(is_active) : true
+          ]
+        );
+        result = retryResult;
+      } else {
+        throw insertErr;
+      }
+    }
 
     const [created] = await pool.execute('SELECT * FROM offer_banners WHERE id = ?', [result.insertId]);
 
@@ -119,31 +147,68 @@ async function updateBanner(req, res, next) {
 
     const processedImageUrl = convertGoogleDriveUrl(image_url);
 
-    const [result] = await pool.execute(
-      `UPDATE offer_banners SET 
-        title = ?,
-        subtitle = ?,
-        badge_text = ?,
-        discount_tag = ?,
-        image_url = ?,
-        link_url = ?,
-        button_text = ?,
-        display_order = ?,
-        is_active = ?
-       WHERE id = ?`,
-      [
-        title.trim(),
-        subtitle ? subtitle.trim() : null,
-        badge_text ? badge_text.trim() : 'SPECIAL OFFER',
-        discount_tag ? discount_tag.trim() : null,
-        processedImageUrl,
-        link_url ? link_url.trim() : '/products',
-        button_text ? button_text.trim() : 'Order on WhatsApp',
-        parseInt(display_order || 0, 10),
-        is_active !== undefined ? Boolean(is_active) : true,
-        id
-      ]
-    );
+    let result;
+    try {
+      const [updateResult] = await pool.execute(
+        `UPDATE offer_banners SET 
+          title = ?,
+          subtitle = ?,
+          badge_text = ?,
+          discount_tag = ?,
+          image_url = ?,
+          link_url = ?,
+          button_text = ?,
+          display_order = ?,
+          is_active = ?
+         WHERE id = ?`,
+        [
+          title.trim(),
+          subtitle ? subtitle.trim() : null,
+          badge_text ? badge_text.trim() : 'SPECIAL OFFER',
+          discount_tag ? discount_tag.trim() : null,
+          processedImageUrl,
+          link_url ? link_url.trim() : '/products',
+          button_text ? button_text.trim() : 'Order on WhatsApp',
+          parseInt(display_order || 0, 10),
+          is_active !== undefined ? Boolean(is_active) : true,
+          id
+        ]
+      );
+      result = updateResult;
+    } catch (updateErr) {
+      if (updateErr.code === 'ER_DATA_TOO_LONG' || updateErr.message?.includes('Data too long')) {
+        console.log('🔄 ER_DATA_TOO_LONG detected in updateBanner. Upgrading offer_banners.image_url to LONGTEXT...');
+        await pool.query('ALTER TABLE offer_banners MODIFY COLUMN image_url LONGTEXT NOT NULL');
+        const [retryResult] = await pool.execute(
+          `UPDATE offer_banners SET 
+            title = ?,
+            subtitle = ?,
+            badge_text = ?,
+            discount_tag = ?,
+            image_url = ?,
+            link_url = ?,
+            button_text = ?,
+            display_order = ?,
+            is_active = ?
+           WHERE id = ?`,
+          [
+            title.trim(),
+            subtitle ? subtitle.trim() : null,
+            badge_text ? badge_text.trim() : 'SPECIAL OFFER',
+            discount_tag ? discount_tag.trim() : null,
+            processedImageUrl,
+            link_url ? link_url.trim() : '/products',
+            button_text ? button_text.trim() : 'Order on WhatsApp',
+            parseInt(display_order || 0, 10),
+            is_active !== undefined ? Boolean(is_active) : true,
+            id
+          ]
+        );
+        result = retryResult;
+      } else {
+        throw updateErr;
+      }
+    }
 
     if (result.affectedRows === 0) {
       return errorResponse(res, 'Offer poster not found', 404);

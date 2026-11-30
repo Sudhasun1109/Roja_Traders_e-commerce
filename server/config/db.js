@@ -72,6 +72,30 @@ async function initDatabaseSchema() {
       // ignore
     }
 
+    // 5. Ensure offer_banners image_url is LONGTEXT NOT NULL to support high-resolution base64 data URLs & long links
+    try {
+      await connection.query(`
+        CREATE TABLE IF NOT EXISTS offer_banners (
+          id INT AUTO_INCREMENT PRIMARY KEY,
+          title VARCHAR(255) NOT NULL,
+          subtitle VARCHAR(255) NULL,
+          badge_text VARCHAR(100) NULL DEFAULT 'SPECIAL OFFER',
+          discount_tag VARCHAR(100) NULL,
+          image_url LONGTEXT NOT NULL,
+          link_url VARCHAR(255) DEFAULT '/products',
+          button_text VARCHAR(100) DEFAULT 'Order on WhatsApp',
+          display_order INT DEFAULT 0,
+          is_active BOOLEAN DEFAULT TRUE,
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+      `);
+      await connection.query("ALTER TABLE offer_banners MODIFY COLUMN image_url LONGTEXT NOT NULL");
+      console.log("✅ Verified offer_banners.image_url is LONGTEXT");
+    } catch (bannerColErr) {
+      console.warn("⚠️ Check/alter offer_banners image_url:", bannerColErr.message);
+    }
+
     connection.release();
     console.log('✅ Database schema verified and up to date.');
   } catch (error) {

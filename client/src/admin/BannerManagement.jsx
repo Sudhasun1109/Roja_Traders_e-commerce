@@ -161,7 +161,7 @@ export default function BannerManagement() {
           img.onload = () => {
             const canvas = document.createElement('canvas');
             let { width, height } = img;
-            const maxDim = 1200;
+            const maxDim = 1000;
             if (width > maxDim || height > maxDim) {
               if (width > height) {
                 height = Math.round((height * maxDim) / width);
@@ -175,7 +175,7 @@ export default function BannerManagement() {
             canvas.height = height;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, width, height);
-            const compressed = canvas.toDataURL('image/webp', 0.82);
+            const compressed = canvas.toDataURL('image/webp', 0.75);
             resolve(compressed);
           };
           img.onerror = reject;

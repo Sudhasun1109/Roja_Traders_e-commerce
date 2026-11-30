@@ -22,25 +22,17 @@ async function createBannersTable() {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `);
 
-    // Ensure image_url is MEDIUMTEXT
+    // Ensure image_url is LONGTEXT
     try {
-      await connection.query('ALTER TABLE offer_banners MODIFY image_url MEDIUMTEXT NOT NULL');
+      await connection.query('ALTER TABLE offer_banners MODIFY image_url LONGTEXT NOT NULL');
     } catch (e) {}
 
-    console.log('✅ offer_banners table verified/created.');
+    console.log('✅ offer_banners table verified/created with LONGTEXT image_url.');
   } catch (error) {
     console.error('❌ Error creating offer_banners table:', error.message);
   } finally {
     connection.release();
     process.exit(0);
-  }
-}
-
-  } catch (err) {
-    console.error('Migration failed:', err);
-  } finally {
-    connection.release();
-    pool.end();
   }
 }
 
