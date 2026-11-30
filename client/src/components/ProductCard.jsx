@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { MessageCircle, ShoppingBag, Eye, Check, AlertCircle } from 'lucide-react';
+import { MessageCircle, ShoppingBag, Eye, Check, AlertCircle, Bell } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { getImageUrl, DEFAULT_PRODUCT_IMAGE } from '../utils/urlHelper';
+import NotifyMeModal from './NotifyMeModal';
 import api from '../services/api';
 
 export default function ProductCard({ product }) {
@@ -12,6 +13,7 @@ export default function ProductCard({ product }) {
   const { isCustomerLoggedIn, customerUser, openOtpModal } = useAuth();
   const { success, error } = useToast();
   const navigate = useNavigate();
+  const [isNotifyModalOpen, setIsNotifyModalOpen] = useState(false);
 
   const cooldown = getCooldown(product?.id);
   const isCooldown = cooldown > 0;
@@ -152,44 +154,63 @@ export default function ProductCard({ product }) {
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
+          {isOutOfStock ? (
             <button
-              onClick={handleAddToCart}
-              disabled={isOutOfStock || isCooldown}
-              className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-all shadow-2xs ${
-                isCooldown
-                  ? 'bg-emerald-50 border border-emerald-300 text-emerald-800 cursor-not-allowed'
-                  : isOutOfStock
-                  ? 'border border-slate-200 text-slate-400 opacity-40 cursor-not-allowed'
-                  : 'border border-slate-200 hover:border-emerald-600 hover:bg-emerald-50/70 text-slate-700 hover:text-emerald-800 cursor-pointer'
-              }`}
-              title={isCooldown ? `Please wait ${cooldown}s before adding again` : 'Add to Cart'}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setIsNotifyModalOpen(true);
+              }}
+              className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-98 text-slate-950 text-xs font-black shadow-md transition-all cursor-pointer border border-amber-400 group-hover:shadow-lg"
+              title="Notify me when restocked"
             >
-              {isCooldown ? (
-                <>
-                  <Check className="w-3.5 h-3.5 text-emerald-600 animate-pulse shrink-0" />
-                  <span>Added ({cooldown}s)</span>
-                </>
-              ) : (
-                <>
-                  <ShoppingBag className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-                  <span className="hidden sm:inline">Add to Cart</span>
-                  <span className="sm:hidden">Cart</span>
-                </>
-              )}
+              <Bell className="w-3.5 h-3.5 animate-bounce" />
+              <span>Notify When In Stock</span>
             </button>
+          ) : (
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                onClick={handleAddToCart}
+                disabled={isCooldown}
+                className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-bold transition-all shadow-2xs ${
+                  isCooldown
+                    ? 'bg-emerald-50 border border-emerald-300 text-emerald-800 cursor-not-allowed'
+                    : 'border border-slate-200 hover:border-emerald-600 hover:bg-emerald-50/70 text-slate-700 hover:text-emerald-800 cursor-pointer'
+                }`}
+                title={isCooldown ? `Please wait ${cooldown}s before adding again` : 'Add to Cart'}
+              >
+                {isCooldown ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-600 animate-pulse shrink-0" />
+                    <span>Added ({cooldown}s)</span>
+                  </>
+                ) : (
+                  <>
+                    <ShoppingBag className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                    <span className="hidden sm:inline">Add to Cart</span>
+                    <span className="sm:hidden">Cart</span>
+                  </>
+                )}
+              </button>
 
-            <button
-              onClick={handleDirectWhatsAppOrder}
-              disabled={isOutOfStock}
-              className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-[#25D366] hover:bg-[#20be5b] text-white text-xs font-bold shadow-xs hover:shadow-md disabled:opacity-40 transition-all cursor-pointer"
-            >
-              <MessageCircle className="w-3.5 h-3.5 fill-white stroke-none shrink-0" />
-              <span>Order</span>
-            </button>
-          </div>
+              <button
+                onClick={handleDirectWhatsAppOrder}
+                className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-[#25D366] hover:bg-[#20be5b] text-white text-xs font-bold shadow-xs hover:shadow-md transition-all cursor-pointer"
+              >
+                <MessageCircle className="w-3.5 h-3.5 fill-white stroke-none shrink-0" />
+                <span>Order</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
+
+      {/* Notify Me Modal */}
+      <NotifyMeModal
+        isOpen={isNotifyModalOpen}
+        onClose={() => setIsNotifyModalOpen(false)}
+        product={product}
+      />
     </div>
   );
 }

@@ -17,7 +17,8 @@ import {
   KeyRound,
   Receipt,
   Sparkles,
-  Code2
+  Code2,
+  MessageSquareHeart
 } from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -65,8 +66,10 @@ export default function AdminLayout() {
     { label: 'Overview', path: '/admin/dashboard', icon: LayoutDashboard },
     { label: 'Products', path: '/admin/products', icon: Package },
     { label: 'Stock Manager', path: '/admin/stock', icon: Boxes },
+    { label: 'Stock Requests', path: '/admin/stock-notifications', icon: Bell },
     { label: 'Categories', path: '/admin/categories', icon: Layers },
     { label: 'Enquiries', path: '/admin/enquiries', icon: MessageSquare },
+    { label: 'Customer Feedback', path: '/admin/feedbacks', icon: MessageSquareHeart },
     { label: 'Offer Posters', path: '/admin/banners', icon: Sparkles },
     { label: 'Invoice & Bills', path: '/admin/invoice-settings', icon: Receipt },
     { label: 'Customers', path: '/admin/customers', icon: Users },

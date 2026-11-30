@@ -6,6 +6,8 @@ const categoryController = require('../controllers/categoryController');
 const stockController = require('../controllers/stockController');
 const enquiryController = require('../controllers/enquiryController');
 const bannerController = require('../controllers/bannerController');
+const stockNotificationController = require('../controllers/stockNotificationController');
+const feedbackController = require('../controllers/feedbackController');
 const { authenticateAdmin } = require('../middleware/adminAuthMiddleware');
 const { adminLoginLimiter } = require('../middleware/rateLimiter');
 
@@ -68,5 +70,17 @@ router.post('/banners', bannerController.createBanner);
 router.put('/banners/:id', bannerController.updateBanner);
 router.delete('/banners/:id', bannerController.deleteBanner);
 router.put('/banners/:id/status', bannerController.toggleBannerStatus);
+
+// Out-of-Stock "Notify Me" Customer Requests Management
+router.get('/stock-notifications', stockNotificationController.getAdminNotifications);
+router.put('/stock-notifications/:id/status', stockNotificationController.updateNotificationStatus);
+router.delete('/stock-notifications/:id', stockNotificationController.deleteNotification);
+router.post('/stock-notifications/bulk-delete', stockNotificationController.bulkDeleteNotifications);
+
+// Customer Feedback & Reviews Management
+router.get('/feedbacks', feedbackController.getAdminFeedbacks);
+router.put('/feedbacks/:id/status', feedbackController.updateFeedbackStatus);
+router.delete('/feedbacks/:id', feedbackController.deleteFeedback);
+router.post('/feedbacks/bulk-delete', feedbackController.bulkDeleteFeedbacks);
 
 module.exports = router;

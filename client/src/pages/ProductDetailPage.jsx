@@ -12,7 +12,8 @@ import {
   ArrowLeft,
   ShieldCheck,
   Truck,
-  RotateCcw
+  RotateCcw,
+  Bell
 } from 'lucide-react';
 import api from '../services/api';
 import { useCart } from '../context/CartContext';
@@ -20,6 +21,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { getImageUrl, DEFAULT_PRODUCT_IMAGE } from '../utils/urlHelper';
 import ProductCard from '../components/ProductCard';
+import NotifyMeModal from '../components/NotifyMeModal';
 
 export default function ProductDetailPage() {
   const { id } = useParams();
@@ -34,6 +36,7 @@ export default function ProductDetailPage() {
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isSubmittingEnquiry, setIsSubmittingEnquiry] = useState(false);
+  const [isNotifyModalOpen, setIsNotifyModalOpen] = useState(false);
 
   const cooldown = getCooldown(product?.id);
   const isCooldown = cooldown > 0;
@@ -334,41 +337,49 @@ export default function ProductDetailPage() {
 
               {/* Action Buttons: 2-Column Grid on Mobile for Maximum Accessibility */}
               <div className="space-y-1.5 sm:space-y-2 pt-0.5">
-                <div className="grid grid-cols-2 gap-2 sm:gap-3">
+                {isOutOfStock ? (
                   <button
-                    onClick={handleAddToCart}
-                    disabled={isOutOfStock || isCooldown}
-                    className={`flex items-center justify-center gap-1.5 py-2 sm:py-3.5 px-2 sm:px-6 rounded-xl sm:rounded-2xl font-bold text-xs sm:text-sm transition-all cursor-pointer ${
-                      isCooldown
-                        ? 'bg-emerald-50 border-2 border-emerald-400 text-emerald-800 cursor-not-allowed shadow-inner'
-                        : isOutOfStock
-                        ? 'border-2 border-slate-300 text-slate-400 opacity-30 cursor-not-allowed'
-                        : 'border-2 border-emerald-700 text-emerald-800 hover:bg-emerald-50 active:scale-98 shadow-2xs'
-                    }`}
-                    title={isCooldown ? `Please wait ${cooldown}s before adding again` : 'Add to Cart'}
+                    onClick={() => setIsNotifyModalOpen(true)}
+                    className="w-full flex items-center justify-center gap-2 py-3 sm:py-3.5 px-4 rounded-xl sm:rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs sm:text-sm shadow-md shadow-amber-500/20 active:scale-98 transition-all cursor-pointer border border-amber-400"
                   >
-                    {isCooldown ? (
-                      <>
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 animate-pulse" />
-                        <span>Added ({cooldown}s)</span>
-                      </>
-                    ) : (
-                      <>
-                        <ShoppingBag className="w-3.5 h-3.5" />
-                        <span>Add to Cart</span>
-                      </>
-                    )}
+                    <Bell className="w-4 h-4 animate-bounce" />
+                    <span>Notify Me When In Stock</span>
                   </button>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2 sm:gap-3">
+                    <button
+                      onClick={handleAddToCart}
+                      disabled={isCooldown}
+                      className={`flex items-center justify-center gap-1.5 py-2 sm:py-3.5 px-2 sm:px-6 rounded-xl sm:rounded-2xl font-bold text-xs sm:text-sm transition-all cursor-pointer ${
+                        isCooldown
+                          ? 'bg-emerald-50 border-2 border-emerald-400 text-emerald-800 cursor-not-allowed shadow-inner'
+                          : 'border-2 border-emerald-700 text-emerald-800 hover:bg-emerald-50 active:scale-98 shadow-2xs'
+                      }`}
+                      title={isCooldown ? `Please wait ${cooldown}s before adding again` : 'Add to Cart'}
+                    >
+                      {isCooldown ? (
+                        <>
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 animate-pulse" />
+                          <span>Added ({cooldown}s)</span>
+                        </>
+                      ) : (
+                        <>
+                          <ShoppingBag className="w-3.5 h-3.5" />
+                          <span>Add to Cart</span>
+                        </>
+                      )}
+                    </button>
 
-                  <button
-                    onClick={handleWhatsAppOrder}
-                    disabled={isOutOfStock || isSubmittingEnquiry}
-                    className="flex items-center justify-center gap-1.5 py-2 sm:py-3.5 px-2 sm:px-6 rounded-xl sm:rounded-2xl bg-[#25D366] hover:bg-[#1fb858] text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-500/20 active:scale-98 disabled:opacity-40 transition-all cursor-pointer"
-                  >
-                    <MessageCircle className="w-3.5 h-3.5 fill-white stroke-none" />
-                    <span>{isSubmittingEnquiry ? 'Preparing...' : 'Order WhatsApp'}</span>
-                  </button>
-                </div>
+                    <button
+                      onClick={handleWhatsAppOrder}
+                      disabled={isSubmittingEnquiry}
+                      className="flex items-center justify-center gap-1.5 py-2 sm:py-3.5 px-2 sm:px-6 rounded-xl sm:rounded-2xl bg-[#25D366] hover:bg-[#1fb858] text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-500/20 active:scale-98 disabled:opacity-40 transition-all cursor-pointer"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5 fill-white stroke-none" />
+                      <span>{isSubmittingEnquiry ? 'Preparing...' : 'Order WhatsApp'}</span>
+                    </button>
+                  </div>
+                )}
 
                 {/* Micro-Notice */}
                 <div className="p-1.5 sm:p-2.5 bg-emerald-50/70 border border-emerald-200/50 rounded-lg sm:rounded-xl text-[9px] sm:text-[11px] text-emerald-900 flex items-center justify-center gap-1.5 sm:gap-2 text-center">
@@ -433,6 +444,13 @@ export default function ProductDetailPage() {
           </div>
         </div>
       )}
+
+      {/* Out of Stock Notify Me Modal */}
+      <NotifyMeModal
+        isOpen={isNotifyModalOpen}
+        onClose={() => setIsNotifyModalOpen(false)}
+        product={product}
+      />
     </div>
   );
 }

@@ -18,6 +18,8 @@ const categoryRoutes = require('./routes/categoryRoutes');
 const enquiryRoutes = require('./routes/enquiryRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const uploadRoutes = require('./routes/uploadRoutes');
+const stockNotificationRoutes = require('./routes/stockNotificationRoutes');
+const feedbackRoutes = require('./routes/feedbackRoutes');
 
 const app = express();
 
@@ -125,6 +127,8 @@ app.use('/api/categories', categoryRoutes);
 app.use('/api/enquiries', enquiryRoutes);
 app.use('/api/admin', adminApiLimiter, adminRoutes);
 app.use('/api/upload', uploadRoutes);
+app.use('/api/stock-notifications', stockNotificationRoutes);
+app.use('/api/feedbacks', feedbackRoutes);
 
 // Serve frontend static build if available
 const clientDistPath = path.join(__dirname, '..', 'client', 'dist');

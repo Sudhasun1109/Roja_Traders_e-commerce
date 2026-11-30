@@ -13,13 +13,18 @@ import {
   ExternalLink,
   CheckCircle,
   Clock,
-  Phone
+  Phone,
+  Bell,
+  MessageSquareHeart,
+  Star
 } from 'lucide-react';
 import api from '../services/api';
 
 export default function AdminDashboard() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [pendingStockRequests, setPendingStockRequests] = useState(0);
+  const [unreadFeedbacks, setUnreadFeedbacks] = useState(0);
 
   const fetchDashboardData = async () => {
     try {
@@ -27,6 +32,13 @@ export default function AdminDashboard() {
       if (res.data) {
         setData(res.data);
       }
+      // Fetch counts for new modules
+      api.get('/admin/stock-notifications?limit=1')
+        .then((r) => setPendingStockRequests(r.data?.stats?.pending || 0))
+        .catch(() => {});
+      api.get('/admin/feedbacks?limit=1')
+        .then((r) => setUnreadFeedbacks(r.data?.stats?.unread || 0))
+        .catch(() => {});
     } catch (err) {
       console.error('Failed to load dashboard overview:', err);
     } finally {
@@ -100,6 +112,32 @@ export default function AdminDashboard() {
           >
             <Plus className="w-4 h-4" />
             <span>Add Product</span>
+          </Link>
+          <Link
+            to="/admin/stock-notifications"
+            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 text-xs font-bold transition-all"
+            title="Customers waiting for out-of-stock items"
+          >
+            <Bell className="w-4 h-4 text-amber-400" />
+            <span>Stock Requests</span>
+            {pendingStockRequests > 0 && (
+              <span className="bg-amber-500 text-slate-950 px-1.5 py-0.2 rounded-full text-[10px] font-black">
+                {pendingStockRequests}
+              </span>
+            )}
+          </Link>
+          <Link
+            to="/admin/feedbacks"
+            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition-all"
+            title="Customer reviews & suggestions"
+          >
+            <MessageSquareHeart className="w-4 h-4 text-emerald-400" />
+            <span>Feedback</span>
+            {unreadFeedbacks > 0 && (
+              <span className="bg-rose-500 text-white px-1.5 py-0.2 rounded-full text-[10px] font-black">
+                {unreadFeedbacks}
+              </span>
+            )}
           </Link>
           <Link
             to="/admin/stock"

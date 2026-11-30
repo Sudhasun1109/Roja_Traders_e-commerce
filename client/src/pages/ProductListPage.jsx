@@ -3,10 +3,12 @@ import { useSearchParams } from 'react-router-dom';
 import {
   RotateCcw,
   X,
-  PackageOpen
+  PackageOpen,
+  Bell
 } from 'lucide-react';
 import api from '../services/api';
 import ProductCard from '../components/ProductCard';
+import NotifyMeModal from '../components/NotifyMeModal';
 import { useSettings } from '../context/SettingsContext';
 
 export default function ProductListPage() {
@@ -16,6 +18,8 @@ export default function ProductListPage() {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [isNotifyModalOpen, setIsNotifyModalOpen] = useState(false);
+  const [notifyProduct, setNotifyProduct] = useState(null);
 
   // Filters state from URL
   const search = searchParams.get('search') || '';
@@ -37,15 +41,19 @@ export default function ProductListPage() {
     fetchCategories();
   }, []);
 
-  // Fetch products whenever search params change (Always in_stock=true since store displays stock items only)
+  // Fetch products: when searching, allow out-of-stock items so user can see & click "Notify Me"
   useEffect(() => {
     async function fetchProducts() {
       setLoading(true);
       try {
         const params = new URLSearchParams();
-        if (search) params.set('search', search);
+        if (search) {
+          params.set('search', search);
+        } else {
+          // In standard category/storefront browse, show in-stock items
+          params.set('in_stock', 'true');
+        }
         if (categoryId) params.set('category_id', categoryId);
-        params.set('in_stock', 'true');
         if (sort) params.set('sort', sort);
         params.set('limit', '50');
 
@@ -205,15 +213,29 @@ export default function ProductListPage() {
             <p className="text-xs text-gray-500 max-w-sm mx-auto">
               We couldn't find any products matching the selected category or filters. Try choosing a different category or clearing filters.
             </p>
-            {hasActiveFilters && (
-              <button
-                onClick={resetAllFilters}
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-all shadow-md cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Clear All Filters</span>
-              </button>
-            )}
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+              {search && (
+                <button
+                  onClick={() => {
+                    setNotifyProduct({ product_name: search });
+                    setIsNotifyModalOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold rounded-xl transition-all shadow-md cursor-pointer border border-amber-400"
+                >
+                  <Bell className="w-3.5 h-3.5" />
+                  <span>Notify Me When "{search}" Arrives</span>
+                </button>
+              )}
+              {hasActiveFilters && (
+                <button
+                  onClick={resetAllFilters}
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-all shadow-md cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Clear All Filters</span>
+                </button>
+              )}
+            </div>
           </div>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
@@ -223,6 +245,13 @@ export default function ProductListPage() {
           </div>
         )}
       </div>
+
+      {/* Out of Stock Notify Me Modal */}
+      <NotifyMeModal
+        isOpen={isNotifyModalOpen}
+        onClose={() => setIsNotifyModalOpen(false)}
+        product={notifyProduct}
+      />
     </div>
   );
 }

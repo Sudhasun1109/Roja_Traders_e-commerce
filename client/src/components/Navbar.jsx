@@ -17,7 +17,8 @@ import {
   Receipt,
   ChevronRight,
   ShieldCheck,
-  MapPin
+  MapPin,
+  Bell
 } from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -25,6 +26,7 @@ import { useCart } from '../context/CartContext';
 import { useSettings } from '../context/SettingsContext';
 import { getImageUrl, DEFAULT_PRODUCT_IMAGE } from '../utils/urlHelper';
 import RoyalLogo from './RoyalLogo';
+import NotifyMeModal from './NotifyMeModal';
 
 export default function Navbar() {
   const { isCustomerLoggedIn, customerUser, customerLogout, isAdminLoggedIn, adminUser } = useAuth();
@@ -44,6 +46,8 @@ export default function Navbar() {
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [isNotifyModalOpen, setIsNotifyModalOpen] = useState(false);
+  const [notifyProduct, setNotifyProduct] = useState(null);
 
   // Instant Suggestions on typing even 1 letter
   useEffect(() => {
@@ -267,9 +271,25 @@ export default function Navbar() {
                                   In Stock
                                 </span>
                               ) : (
-                                <span className="text-[9px] font-bold text-white bg-red-600 px-1.5 py-0.5 rounded-full shrink-0">
-                                  Out of Stock
-                                </span>
+                                <div className="flex items-center gap-1.5 shrink-0">
+                                  <span className="text-[9px] font-bold text-white bg-red-600 px-1.5 py-0.5 rounded-full shrink-0">
+                                    Out of Stock
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setShowSuggestions(false);
+                                      setNotifyProduct(item);
+                                      setIsNotifyModalOpen(true);
+                                    }}
+                                    className="inline-flex items-center gap-1 text-[9px] font-bold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-2 py-0.5 rounded-full transition-colors cursor-pointer shadow-2xs"
+                                    title="Notify me when restocked"
+                                  >
+                                    <Bell className="w-2.5 h-2.5 text-amber-700" />
+                                    <span>Notify Me</span>
+                                  </button>
+                                </div>
                               )}
                             </div>
                           </div>
@@ -644,9 +664,25 @@ export default function Navbar() {
                                   In Stock
                                 </span>
                               ) : (
-                                <span className="text-[9px] font-bold text-white bg-red-600 px-1.5 py-0.2 rounded">
-                                  Out of Stock
-                                </span>
+                                <div className="flex items-center gap-1 shrink-0">
+                                  <span className="text-[9px] font-bold text-white bg-red-600 px-1.5 py-0.2 rounded">
+                                    Out of Stock
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setShowSuggestions(false);
+                                      setIsMobileMenuOpen(false);
+                                      setNotifyProduct(item);
+                                      setIsNotifyModalOpen(true);
+                                    }}
+                                    className="inline-flex items-center gap-1 text-[9px] font-bold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-1.5 py-0.2 rounded transition-colors cursor-pointer"
+                                  >
+                                    <Bell className="w-2.5 h-2.5 text-amber-700" />
+                                    <span>Notify Me</span>
+                                  </button>
+                                </div>
                               )}
                             </div>
                           </div>
@@ -778,6 +814,13 @@ export default function Navbar() {
           </button>
         </div>
       )}
+
+      {/* Out of Stock Notify Me Modal */}
+      <NotifyMeModal
+        isOpen={isNotifyModalOpen}
+        onClose={() => setIsNotifyModalOpen(false)}
+        product={notifyProduct}
+      />
     </header>
   );
 }

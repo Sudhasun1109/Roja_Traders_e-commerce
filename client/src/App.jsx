@@ -17,8 +17,10 @@ import AdminProtectedRoute from './admin/AdminProtectedRoute';
 import AdminDashboard from './admin/AdminDashboard';
 import ProductManagement from './admin/ProductManagement';
 import StockManagement from './admin/StockManagement';
+import StockNotificationManagement from './admin/StockNotificationManagement';
 import CategoryManagement from './admin/CategoryManagement';
 import EnquiryManagement from './admin/EnquiryManagement';
+import FeedbackManagement from './admin/FeedbackManagement';
 import BannerManagement from './admin/BannerManagement';
 import CustomerManagement from './admin/CustomerManagement';
 import WebsiteSettings from './admin/WebsiteSettings';
@@ -55,8 +57,10 @@ export default function App() {
           <Route path="dashboard" element={<AdminDashboard />} />
           <Route path="products" element={<ProductManagement />} />
           <Route path="stock" element={<StockManagement />} />
+          <Route path="stock-notifications" element={<StockNotificationManagement />} />
           <Route path="categories" element={<CategoryManagement />} />
           <Route path="enquiries" element={<EnquiryManagement />} />
+          <Route path="feedbacks" element={<FeedbackManagement />} />
           <Route path="banners" element={<BannerManagement />} />
           <Route path="invoice-settings" element={<InvoiceSettings />} />
           <Route path="customers" element={<CustomerManagement />} />

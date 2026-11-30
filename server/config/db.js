@@ -104,6 +104,53 @@ async function initDatabaseSchema() {
       console.warn("⚠️ Check/alter product_images image_url:", prodColErr.message);
     }
 
+    // 7. Ensure stock_notifications table exists for out-of-stock "Notify Me" customer requests
+    try {
+      await connection.query(`
+        CREATE TABLE IF NOT EXISTS stock_notifications (
+          id INT AUTO_INCREMENT PRIMARY KEY,
+          product_id INT NULL,
+          product_name VARCHAR(255) NOT NULL,
+          customer_name VARCHAR(255) NOT NULL,
+          customer_phone VARCHAR(50) NOT NULL,
+          customer_email VARCHAR(255) NULL,
+          user_id INT NULL,
+          notes TEXT NULL,
+          status VARCHAR(50) DEFAULT 'pending',
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+          INDEX idx_sn_product_id (product_id),
+          INDEX idx_sn_status (status),
+          INDEX idx_sn_phone (customer_phone)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+      `);
+      console.log("✅ Verified stock_notifications table exists");
+    } catch (snErr) {
+      console.warn("⚠️ Check/create stock_notifications table:", snErr.message);
+    }
+
+    // 8. Ensure customer_feedbacks table exists for footer customer feedback submissions
+    try {
+      await connection.query(`
+        CREATE TABLE IF NOT EXISTS customer_feedbacks (
+          id INT AUTO_INCREMENT PRIMARY KEY,
+          customer_name VARCHAR(255) NOT NULL,
+          customer_phone VARCHAR(50) NULL,
+          customer_email VARCHAR(255) NULL,
+          rating INT DEFAULT 5,
+          feedback_type VARCHAR(100) DEFAULT 'general',
+          message TEXT NOT NULL,
+          status VARCHAR(50) DEFAULT 'unread',
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          INDEX idx_cf_status (status),
+          INDEX idx_cf_rating (rating)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+      `);
+      console.log("✅ Verified customer_feedbacks table exists");
+    } catch (cfErr) {
+      console.warn("⚠️ Check/create customer_feedbacks table:", cfErr.message);
+    }
+
     connection.release();
     console.log('✅ Database schema verified and up to date.');
   } catch (error) {
