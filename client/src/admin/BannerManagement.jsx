@@ -574,16 +574,24 @@ export default function BannerManagement() {
                 </div>
 
                 {/* Recommended Dimensions & Format Specifications Box */}
-                <div className="mt-2 p-2.5 bg-slate-50 border border-slate-200/80 rounded-xl flex items-start gap-2.5 text-[11px] text-slate-600">
-                  <span className="font-bold text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded-md shrink-0">
-                    📐 Poster Size Specs
-                  </span>
-                  <div className="space-y-0.5 min-w-0">
+                <div className="mt-2 p-3 bg-slate-50 border border-slate-200/80 rounded-xl space-y-1.5 text-[11px] text-slate-600">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded-md">
+                      📐 Poster Image Size & Mobile Safe Area Guide
+                    </span>
+                    <span className="font-mono text-xs font-black text-slate-900 bg-white border border-slate-200 px-2 py-0.5 rounded-md">
+                      1200 × 600 px (or 1080 × 540 px)
+                    </span>
+                  </div>
+                  <div className="space-y-1 text-slate-600">
                     <p>
-                      <strong>Ideal Dimensions:</strong> <span className="font-mono text-slate-900 font-bold">1200 × 500 px</span> (Ratio: <span className="font-semibold text-slate-800">16:9 / 2.4:1 Landscape Widescreen</span>).
+                      <strong>• Recommended Dimensions:</strong> <span className="font-mono text-slate-900 font-bold">1200 × 600 px</span> (2:1 Ratio) or <span className="font-mono text-slate-900 font-bold">1200 × 500 px</span> (2.4:1 Widescreen).
                     </p>
-                    <p className="text-[10px] text-slate-500">
-                      Supports JPG, PNG, WebP, & Google Drive links. Images are automatically optimized to fit perfectly on both mobile phones and desktop screens.
+                    <p>
+                      <strong>• Mobile Display Size:</strong> Displays at <span className="font-mono font-bold text-slate-800">380 × 224 px</span> on phones.
+                    </p>
+                    <p className="text-emerald-900 bg-emerald-50/80 p-2 rounded-lg border border-emerald-200/60 font-medium">
+                      🎯 <strong>No-Overlap Safe Zone Rule:</strong> Keep all your offer text, products, and prices in the <strong>center 80%</strong> of the design. Leave 40px padding at the top and bottom edges so dots and badges never overlap your artwork!
                     </p>
                   </div>
                 </div>
