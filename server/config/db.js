@@ -151,6 +151,20 @@ async function initDatabaseSchema() {
       console.warn("⚠️ Check/create customer_feedbacks table:", cfErr.message);
     }
 
+    // 9. Ensure 'is_priority' column exists in 'products' table
+    try {
+      const [prioCols] = await connection.query(
+        "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'products' AND COLUMN_NAME = 'is_priority'"
+      );
+      if (prioCols.length === 0) {
+        console.log("➕ Adding 'is_priority' column to 'products' table...");
+        await connection.query("ALTER TABLE products ADD COLUMN is_priority TINYINT(1) NOT NULL DEFAULT 0 AFTER status");
+        console.log("✅ Added 'is_priority' column to 'products'");
+      }
+    } catch (prioErr) {
+      console.warn("⚠️ Check/add 'is_priority' in products:", prioErr.message);
+    }
+
     connection.release();
     console.log('✅ Database schema verified and up to date.');
   } catch (error) {

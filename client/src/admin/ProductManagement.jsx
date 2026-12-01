@@ -11,7 +11,8 @@ import {
   Check,
   AlertTriangle,
   RotateCcw,
-  Boxes
+  Boxes,
+  Star
 } from 'lucide-react';
 import api from '../services/api';
 import { useToast } from '../context/ToastContext';
@@ -48,6 +49,7 @@ export default function ProductManagement() {
     sku: '',
     stock_quantity: 0,
     status: 'active',
+    is_priority: false,
     specifications: {},
     images: [] // Array of { image_url, is_primary }
   });
@@ -93,6 +95,7 @@ export default function ProductManagement() {
       sku: `PROD-${Date.now().toString().slice(-6)}`,
       stock_quantity: 10,
       status: 'active',
+      is_priority: false,
       specifications: {},
       images: []
     });
@@ -124,6 +127,7 @@ export default function ProductManagement() {
         sku: p.sku,
         stock_quantity: p.stock_quantity,
         status: p.status,
+        is_priority: !!p.is_priority,
         specifications: p.specifications || {},
         images: imagesFormatted
       });
@@ -438,7 +442,18 @@ export default function ProductManagement() {
                           }}
                         />
                         <div>
-                          <p className="font-bold text-gray-900 line-clamp-1">{p.product_name}</p>
+                          <div className="flex items-center gap-1.5">
+                            <p className="font-bold text-gray-900 line-clamp-1">{p.product_name}</p>
+                            {p.is_priority && (
+                              <span
+                                className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[9px] font-bold uppercase shrink-0"
+                                title="Priority Product (Shown First)"
+                              >
+                                <Star className="w-2.5 h-2.5 fill-amber-500 text-amber-600" />
+                                <span>Priority</span>
+                              </span>
+                            )}
+                          </div>
                           {p.tamil_name && (
                             <p className="text-[11px] text-emerald-700 font-medium line-clamp-1">{p.tamil_name}</p>
                           )}
@@ -653,6 +668,43 @@ export default function ProductManagement() {
                     <option value="active">Active (Visible)</option>
                     <option value="inactive">Inactive (Hidden)</option>
                   </select>
+                </div>
+
+                {/* Priority Product Toggle */}
+                <div className="sm:col-span-2">
+                  <label
+                    className={`flex items-center justify-between gap-3 p-3 rounded-xl border cursor-pointer transition-all select-none ${
+                      formData.is_priority
+                        ? 'bg-amber-50/90 border-amber-300 ring-1 ring-amber-400/40'
+                        : 'bg-gray-50 border-gray-200 hover:bg-gray-100/70'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <div
+                        className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                          formData.is_priority
+                            ? 'bg-amber-500 text-white shadow-xs'
+                            : 'bg-white text-gray-400 border border-gray-200'
+                        }`}
+                      >
+                        <Star className={`w-4 h-4 ${formData.is_priority ? 'fill-white' : ''}`} />
+                      </div>
+                      <div>
+                        <span className="block text-xs font-bold text-gray-900">
+                          Priority Product (Show First)
+                        </span>
+                        <span className="block text-[11px] text-gray-500">
+                          Enable this to display this product first on the storefront & catalog
+                        </span>
+                      </div>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={!!formData.is_priority}
+                      onChange={(e) => setFormData({ ...formData, is_priority: e.target.checked })}
+                      className="w-4 h-4 rounded border-gray-300 text-amber-600 focus:ring-amber-500 accent-amber-500 cursor-pointer shrink-0"
+                    />
+                  </label>
                 </div>
 
                 <div className="sm:col-span-2">

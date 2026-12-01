@@ -82,16 +82,16 @@ async function getProducts(req, res, next) {
 
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
-    // Sorting
-    let orderBy = 'p.created_at DESC';
+    // Sorting (Priority products always appear first)
+    let orderBy = 'p.is_priority DESC, p.created_at DESC';
     if (sort === 'price_asc') {
-      orderBy = 'COALESCE(p.discount_price, p.price) ASC';
+      orderBy = 'p.is_priority DESC, COALESCE(p.discount_price, p.price) ASC';
     } else if (sort === 'price_desc') {
-      orderBy = 'COALESCE(p.discount_price, p.price) DESC';
+      orderBy = 'p.is_priority DESC, COALESCE(p.discount_price, p.price) DESC';
     } else if (sort === 'name_asc') {
-      orderBy = 'p.product_name ASC';
+      orderBy = 'p.is_priority DESC, p.product_name ASC';
     } else if (sort === 'featured') {
-      orderBy = 'p.stock_quantity DESC, p.created_at DESC';
+      orderBy = 'p.is_priority DESC, p.stock_quantity DESC, p.created_at DESC';
     }
 
     // Count total products matching query
@@ -124,6 +124,7 @@ async function getProducts(req, res, next) {
         p.sku,
         p.stock_quantity,
         p.status,
+        p.is_priority,
         p.specifications,
         p.created_at,
         p.updated_at,
@@ -148,6 +149,7 @@ async function getProducts(req, res, next) {
       price: parseFloat(item.price),
       discount_price: item.discount_price ? parseFloat(item.discount_price) : null,
       stock_quantity: parseInt(item.stock_quantity, 10),
+      is_priority: !!item.is_priority,
       specifications: parseSpecifications(item.specifications),
       is_in_stock: item.stock_quantity > 0,
       stock_status: item.stock_quantity <= 0 ? 'Out of Stock' : (item.stock_quantity <= 5 ? 'Low Stock' : 'In Stock')
@@ -205,6 +207,7 @@ async function getProductById(req, res, next) {
     product.price = parseFloat(product.price);
     product.discount_price = product.discount_price ? parseFloat(product.discount_price) : null;
     product.stock_quantity = parseInt(product.stock_quantity, 10);
+    product.is_priority = !!product.is_priority;
     product.specifications = parseSpecifications(product.specifications);
     product.images = images;
     product.is_in_stock = product.stock_quantity > 0;
@@ -236,6 +239,7 @@ async function createProduct(req, res, next) {
       sku,
       stock_quantity = 0,
       status = 'active',
+      is_priority = false,
       specifications,
       images = [] // Array of image URLs, e.g. [{ image_url, is_primary }] or string array
     } = req.body;
@@ -261,11 +265,12 @@ async function createProduct(req, res, next) {
     const parsedPrice = parseFloat(price);
     const parsedDiscount = discount_price ? parseFloat(discount_price) : null;
     const parsedStock = parseInt(stock_quantity || 0, 10);
+    const parsedPriority = is_priority ? 1 : 0;
 
     const [result] = await connection.execute(
       `INSERT INTO products 
-        (product_name, tamil_name, description, price, discount_price, category_id, sku, stock_quantity, status, specifications)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        (product_name, tamil_name, description, price, discount_price, category_id, sku, stock_quantity, status, is_priority, specifications)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         product_name.trim(),
         tamil_name && tamil_name.trim() ? tamil_name.trim() : null,
@@ -276,6 +281,7 @@ async function createProduct(req, res, next) {
         sku.trim(),
         parsedStock,
         status,
+        parsedPriority,
         specsJson
       ]
     );
@@ -351,6 +357,7 @@ async function updateProduct(req, res, next) {
       sku,
       stock_quantity,
       status,
+      is_priority,
       specifications,
       images
     } = req.body;
@@ -402,6 +409,7 @@ async function updateProduct(req, res, next) {
         sku = ?,
         stock_quantity = ?,
         status = ?,
+        is_priority = ?,
         specifications = ?
        WHERE id = ?`,
       [
@@ -414,6 +422,7 @@ async function updateProduct(req, res, next) {
         sku !== undefined ? sku.trim() : existing.sku,
         updatedStock,
         status !== undefined ? status : existing.status,
+        is_priority !== undefined ? (is_priority ? 1 : 0) : existing.is_priority,
         specsJson,
         id
       ]
