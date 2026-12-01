@@ -74,7 +74,7 @@ export default function AdminProfile() {
       }
     }
     loadProfile();
-  }, [adminUser]);
+  }, []);
 
   const handleMobileChange = (e) => {
     const rawVal = e.target.value.replace(/\D/g, '');

@@ -55,6 +55,10 @@ export function AuthProvider({ children }) {
       const effectiveAdminUser = admin || { id: user?.id, username: user?.name, role: 'admin' };
       setAdminUser(effectiveAdminUser);
       setAdminToken(effectiveAdminToken);
+      if (effectiveAdminUser && effectiveAdminToken) {
+        localStorage.setItem('admin_user', JSON.stringify(effectiveAdminUser));
+        localStorage.setItem('admin_token', effectiveAdminToken);
+      }
     } else {
       setAdminUser(null);
       setAdminToken(null);
@@ -64,6 +68,10 @@ export function AuthProvider({ children }) {
 
     setCustomerUser(user);
     setCustomerToken(token);
+    if (user && token) {
+      localStorage.setItem('customer_user', JSON.stringify(user));
+      localStorage.setItem('customer_token', token);
+    }
     return res.data;
   };
 
@@ -168,10 +176,18 @@ export function AuthProvider({ children }) {
 
     setAdminUser(effectiveAdminUser);
     setAdminToken(effectiveAdminToken);
+    if (effectiveAdminUser && effectiveAdminToken) {
+      localStorage.setItem('admin_user', JSON.stringify(effectiveAdminUser));
+      localStorage.setItem('admin_token', effectiveAdminToken);
+    }
 
     if (user) {
       setCustomerUser(user);
       setCustomerToken(token);
+      if (token) {
+        localStorage.setItem('customer_user', JSON.stringify(user));
+        localStorage.setItem('customer_token', token);
+      }
     }
     return res.data;
   };
@@ -190,8 +206,23 @@ export function AuthProvider({ children }) {
   };
 
   const updateAdminProfileData = (updatedAdmin, newToken) => {
-    setAdminUser(updatedAdmin);
-    if (newToken) setAdminToken(newToken);
+    if (updatedAdmin) {
+      setAdminUser(updatedAdmin);
+      localStorage.setItem('admin_user', JSON.stringify(updatedAdmin));
+      if (customerUser?.role === 'admin') {
+        const syncedUser = {
+          ...customerUser,
+          name: updatedAdmin.username || customerUser.name,
+          mobile_number: updatedAdmin.mobile_number || customerUser.mobile_number
+        };
+        setCustomerUser(syncedUser);
+        localStorage.setItem('customer_user', JSON.stringify(syncedUser));
+      }
+    }
+    if (newToken) {
+      setAdminToken(newToken);
+      localStorage.setItem('admin_token', newToken);
+    }
   };
 
   return (

@@ -25,7 +25,7 @@ api.interceptors.request.use(
     ) {
       const adminToken = localStorage.getItem('admin_token');
 
-      if (adminToken) {
+      if (adminToken && adminToken !== 'null' && adminToken !== 'undefined') {
         config.headers.Authorization = `Bearer ${adminToken}`;
       }
     } else {
