@@ -30,7 +30,7 @@ import NotifyMeModal from './NotifyMeModal';
 
 export default function Navbar() {
   const { isCustomerLoggedIn, customerUser, customerLogout, isAdminLoggedIn, adminUser } = useAuth();
-  const isAdmin = isAdminLoggedIn || customerUser?.role === 'admin';
+  const isAdmin = isAdminLoggedIn && isCustomerLoggedIn && customerUser?.role === 'admin';
   const { openCart, cartTotalQuantity } = useCart();
   const { settings, whatsappNumber } = useSettings();
   const navigate = useNavigate();

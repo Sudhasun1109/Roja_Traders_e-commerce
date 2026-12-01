@@ -49,12 +49,17 @@ export function AuthProvider({ children }) {
     const res = await api.post('/auth/login', { mobileNumber, password, countryCode });
     const { user, admin, role, token, adminToken } = res.data;
 
-    // If logged in as admin, set admin auth credentials simultaneously
+    // If logged in as admin, set admin auth credentials simultaneously; otherwise clear any stale admin session
     if (role === 'admin' || user?.role === 'admin') {
       const effectiveAdminToken = adminToken || token;
       const effectiveAdminUser = admin || { id: user?.id, username: user?.name, role: 'admin' };
       setAdminUser(effectiveAdminUser);
       setAdminToken(effectiveAdminToken);
+    } else {
+      setAdminUser(null);
+      setAdminToken(null);
+      localStorage.removeItem('admin_user');
+      localStorage.removeItem('admin_token');
     }
 
     setCustomerUser(user);
@@ -64,6 +69,11 @@ export function AuthProvider({ children }) {
 
   const customerRegister = async (name, mobileNumber, password, countryCode = '+91') => {
     const res = await api.post('/auth/register', { name, mobileNumber, password, countryCode });
+    // Ensure newly registered customers never inherit a previous admin session
+    setAdminUser(null);
+    setAdminToken(null);
+    localStorage.removeItem('admin_user');
+    localStorage.removeItem('admin_token');
     setCustomerUser(res.data.user);
     setCustomerToken(res.data.token);
     return res.data;
@@ -98,6 +108,12 @@ export function AuthProvider({ children }) {
 
   const confirmOtp = async (mobileNumber, otp, name, countryCode = '+91') => {
     const res = await api.post('/auth/verify-otp', { mobileNumber, otp, name, countryCode });
+    if (res.data.user?.role !== 'admin') {
+      setAdminUser(null);
+      setAdminToken(null);
+      localStorage.removeItem('admin_user');
+      localStorage.removeItem('admin_token');
+    }
     setCustomerUser(res.data.user);
     setCustomerToken(res.data.token);
 
@@ -119,6 +135,8 @@ export function AuthProvider({ children }) {
     } finally {
       setCustomerUser(null);
       setCustomerToken(null);
+      setAdminUser(null);
+      setAdminToken(null);
     }
   };
 
@@ -161,6 +179,14 @@ export function AuthProvider({ children }) {
   const adminLogout = () => {
     setAdminUser(null);
     setAdminToken(null);
+    localStorage.removeItem('admin_user');
+    localStorage.removeItem('admin_token');
+    if (customerUser?.role === 'admin') {
+      setCustomerUser(null);
+      setCustomerToken(null);
+      localStorage.removeItem('customer_user');
+      localStorage.removeItem('customer_token');
+    }
   };
 
   const updateAdminProfileData = (updatedAdmin, newToken) => {

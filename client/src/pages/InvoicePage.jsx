@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { toPng, toBlob } from 'html-to-image';
 import api from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import RoyalLogo from '../components/RoyalLogo';
 
 // Helper to convert number to words (Indian numbering system)
@@ -62,6 +63,8 @@ function numberToWordsINR(amount) {
 
 export default function InvoicePage() {
   const { invoiceNumber } = useParams();
+  const { isAdminLoggedIn, isCustomerLoggedIn, customerUser } = useAuth();
+  const isAdmin = isAdminLoggedIn && isCustomerLoggedIn && customerUser?.role === 'admin';
   const invoiceCardRef = useRef(null);
 
   const [data, setData] = useState(null);
@@ -287,7 +290,7 @@ export default function InvoicePage() {
               <span>Back to Store</span>
             </Link>
 
-            {localStorage.getItem('adminToken') && (
+            {isAdmin && (
               <Link
                 to="/admin/invoice-settings"
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200 transition-colors"
