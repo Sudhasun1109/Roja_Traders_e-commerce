@@ -661,21 +661,22 @@ export default function LoginPage() {
                 )}
               </button>
 
-              {/* Create New Account Link */}
-              <div className="text-center pt-2">
-                <p className="text-xs text-slate-500">
-                  Don't have an account?{' '}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setRegisterMobile(mobileNumber);
-                      setShowRegisterModal(true);
-                    }}
-                    className="font-bold text-emerald-700 hover:text-emerald-800 hover:underline cursor-pointer"
-                  >
-                    Create New Account
-                  </button>
-                </p>
+              {/* Create New Account Button (Compact & Easy to Find) */}
+              <div className="pt-3 border-t border-slate-100 flex flex-col items-center gap-2">
+                <span className="text-[11px] font-medium text-slate-500">
+                  New to Roja Traders?
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRegisterMobile(mobileNumber);
+                    setShowRegisterModal(true);
+                  }}
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-emerald-50 hover:bg-emerald-100 active:scale-[0.98] text-emerald-800 border border-emerald-200 hover:border-emerald-300 rounded-xl text-xs font-bold shadow-2xs transition-all cursor-pointer"
+                >
+                  <UserPlus className="w-3.5 h-3.5 text-emerald-700" />
+                  <span>Create New Account</span>
+                </button>
               </div>
             </form>
 
