@@ -66,7 +66,7 @@ export default function ContactPage() {
       </div>
 
       {/* 2. Key Contact Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
         {/* Card 1: Official WhatsApp */}
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-emerald-100 hover:border-emerald-300 shadow-xs hover:shadow-lg transition-all group flex flex-col justify-between">
           <div className="space-y-4">
@@ -119,35 +119,6 @@ export default function ContactPage() {
             <Phone className="w-3.5 h-3.5" />
             <span>Call +91 {displayPhone}</span>
           </a>
-        </div>
-
-        {/* Card 3: Location & Hours */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 hover:border-emerald-200 shadow-xs hover:shadow-lg transition-all group flex flex-col justify-between">
-          <div className="space-y-4">
-            <div className="w-14 h-14 rounded-2xl bg-teal-50 border border-teal-100 text-teal-700 flex items-center justify-center shadow-xs group-hover:scale-110 transition-transform">
-              <MapPin className="w-6 h-6" />
-            </div>
-            <div>
-              <span className="text-[11px] font-bold text-teal-700 uppercase tracking-wider block">
-                Store Location & Hours
-              </span>
-              <h3 className="text-xl font-extrabold text-gray-900 mt-1">Office & Storefront</h3>
-              <p className="text-xs text-gray-700 font-medium mt-1 leading-relaxed">
-                {displayAddress}
-              </p>
-            </div>
-            <div className="flex items-center gap-2 text-xs text-gray-500 font-medium pt-1">
-              <Clock className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>Monday – Saturday: 8:00 AM – 9:00 PM</span>
-            </div>
-          </div>
-
-          <div className="mt-6 p-2.5 rounded-xl bg-gray-50 border border-gray-100 text-center">
-            <span className="text-[11px] font-bold text-emerald-700 flex items-center justify-center gap-1.5">
-              <BadgeCheck className="w-3.5 h-3.5" />
-              <span>Fast Tamil Nadu Delivery</span>
-            </span>
-          </div>
         </div>
       </div>
 
