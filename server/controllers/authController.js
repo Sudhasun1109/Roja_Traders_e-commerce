@@ -10,19 +10,12 @@ const {
 const { successResponse, errorResponse } = require('../utils/responseHelper');
 
 /**
- * Validate strong password criteria:
- * - At least 8 characters
- * - At least 1 uppercase letter
- * - At least 1 number
- * - At least 1 special character
+ * Validate password criteria:
+ * - At least 6 characters
  */
 function validatePasswordRules(password) {
   if (!password || typeof password !== 'string') return false;
-  const minLength = password.length >= 8;
-  const hasUpper = /[A-Z]/.test(password);
-  const hasNumber = /[0-9]/.test(password);
-  const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(password);
-  return minLength && hasUpper && hasNumber && hasSpecial;
+  return password.length >= 6;
 }
 
 /**
@@ -134,6 +127,7 @@ async function verifyOtp(req, res, next) {
           id: user.id,
           name: user.name,
           mobile_number: user.mobile_number,
+          role: user.role || 'customer',
           is_verified: true
         },
         token
@@ -230,7 +224,7 @@ async function registerCustomer(req, res, next) {
     if (!validatePasswordRules(password)) {
       return errorResponse(
         res,
-        'Password must be at least 8 characters long and contain at least 1 uppercase letter, 1 number, and 1 special character.',
+        'Password must be at least 6 characters long.',
         400
       );
     }
@@ -517,11 +511,11 @@ async function resetForgotPassword(req, res, next) {
       return errorResponse(res, verification.message || 'Invalid or expired OTP', 400);
     }
 
-    // 2. Validate new password rules (8 chars, 1 uppercase, 1 number, 1 special char)
+    // 2. Validate new password rules (minimum 6 characters)
     if (!validatePasswordRules(newPassword)) {
       return errorResponse(
         res,
-        'New password must be at least 8 characters long and contain at least 1 uppercase letter, 1 number, and 1 special character.',
+        'New password must be at least 6 characters long.',
         400
       );
     }
@@ -538,6 +532,12 @@ async function resetForgotPassword(req, res, next) {
     if (updateResult.affectedRows === 0) {
       return errorResponse(res, 'User account not found', 404);
     }
+
+    // Keep admins table in sync if this mobile belongs to an admin
+    await pool.execute(
+      'UPDATE admins SET password = ? WHERE mobile_number = ?',
+      [hashedPassword, normalized]
+    ).catch(() => {});
 
     return successResponse(
       res,
@@ -615,11 +615,11 @@ async function changePasswordDirect(req, res, next) {
       );
     }
 
-    // 2. Validate new password rules (8 chars, 1 uppercase, 1 number, 1 special char)
+    // 2. Validate new password rules (minimum 6 characters)
     if (!validatePasswordRules(newPassword)) {
       return errorResponse(
         res,
-        'New password must be at least 8 characters long and contain at least 1 uppercase letter, 1 number, and 1 special character.',
+        'New password must be at least 6 characters long.',
         400
       );
     }
@@ -632,6 +632,12 @@ async function changePasswordDirect(req, res, next) {
       'UPDATE users SET password = ?, is_verified = TRUE WHERE mobile_number = ?',
       [hashedPassword, normalized]
     );
+
+    // Keep admins table in sync if this mobile belongs to an admin
+    await pool.execute(
+      'UPDATE admins SET password = ? WHERE mobile_number = ?',
+      [hashedPassword, normalized]
+    ).catch(() => {});
 
     return successResponse(
       res,

@@ -137,7 +137,25 @@ async function changePassword(req, res, next) {
     }
 
     const admin = rows[0];
-    const isMatch = await bcrypt.compare(currentPassword, admin.password);
+    let isMatch = false;
+    if (admin.password) {
+      isMatch = (await bcrypt.compare(currentPassword, admin.password)) || currentPassword === admin.password;
+    }
+
+    // Fallback: if admin password was changed via user login / forgot-password flow, verify against synced users table
+    if (!isMatch) {
+      const [userAdminRows] = await pool.execute(
+        'SELECT password FROM users WHERE role = "admin" OR mobile_number = ?',
+        [admin.mobile_number || '']
+      );
+      for (const u of userAdminRows) {
+        if (u.password && ((await bcrypt.compare(currentPassword, u.password)) || currentPassword === u.password)) {
+          isMatch = true;
+          break;
+        }
+      }
+    }
+
     if (!isMatch) {
       return errorResponse(res, 'Current password is incorrect', 400);
     }

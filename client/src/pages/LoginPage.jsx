@@ -37,23 +37,14 @@ const COUNTRY_CODES = [
 ];
 
 /**
- * Validate strong password criteria:
- * 1. Total at least 8 characters
- * 2. At least one uppercase letter (A-Z)
- * 3. At least one number (0-9)
- * 4. At least one special character (!@#$%^&*...)
+ * Validate password criteria:
+ * - Minimum 6 characters
  */
 export function checkPasswordCriteria(pwd = '') {
-  const minLength = pwd.length >= 8;
-  const hasUpper = /[A-Z]/.test(pwd);
-  const hasNumber = /[0-9]/.test(pwd);
-  const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(pwd);
+  const minLength = pwd.length >= 6;
   return {
     minLength,
-    hasUpper,
-    hasNumber,
-    hasSpecial,
-    isValid: minLength && hasUpper && hasNumber && hasSpecial
+    isValid: minLength
   };
 }
 
@@ -826,24 +817,10 @@ export default function LoginPage() {
 
                   {/* Dynamic Small Password Rules Box */}
                   {hasInteractedForgotPwd && !forgotPwdCriteria.isValid && (
-                    <div className="mt-2 p-2 bg-rose-50 border border-rose-200/80 rounded-xl space-y-1 text-[11px] animate-fadeIn">
-                      <p className="font-bold text-rose-700 text-[10px] uppercase">
-                        Password Rules (Must satisfy all):
-                      </p>
-                      <div className="grid grid-cols-2 gap-1 text-[10px]">
-                        <span className={forgotPwdCriteria.minLength ? 'text-emerald-700 font-semibold' : 'text-rose-600'}>
-                          {forgotPwdCriteria.minLength ? '✓' : '✕'} 8+ Characters
-                        </span>
-                        <span className={forgotPwdCriteria.hasUpper ? 'text-emerald-700 font-semibold' : 'text-rose-600'}>
-                          {forgotPwdCriteria.hasUpper ? '✓' : '✕'} 1 Uppercase (A-Z)
-                        </span>
-                        <span className={forgotPwdCriteria.hasNumber ? 'text-emerald-700 font-semibold' : 'text-rose-600'}>
-                          {forgotPwdCriteria.hasNumber ? '✓' : '✕'} 1 Number (0-9)
-                        </span>
-                        <span className={forgotPwdCriteria.hasSpecial ? 'text-emerald-700 font-semibold' : 'text-rose-600'}>
-                          {forgotPwdCriteria.hasSpecial ? '✓' : '✕'} 1 Special Char
-                        </span>
-                      </div>
+                    <div className="mt-2 p-2 bg-rose-50 border border-rose-200/80 rounded-xl text-[11px] animate-fadeIn">
+                      <span className={forgotPwdCriteria.minLength ? 'text-emerald-700 font-semibold text-[11px]' : 'text-rose-600 font-semibold text-[11px]'}>
+                        {forgotPwdCriteria.minLength ? '✓' : '✕'} Minimum 6 characters required
+                      </span>
                     </div>
                   )}
                 </div>
@@ -990,24 +967,10 @@ export default function LoginPage() {
 
                 {/* Dynamic Small Password Rules Box */}
                 {hasInteractedRegisterPwd && !registerPwdCriteria.isValid && registerPassword.length > 0 && (
-                  <div className="mt-2 p-2 bg-rose-50 border border-rose-200/80 rounded-xl space-y-1 text-[11px] animate-fadeIn">
-                    <p className="font-bold text-rose-700 text-[10px] uppercase">
-                      Password Requirements:
-                    </p>
-                    <div className="grid grid-cols-2 gap-1 text-[10px]">
-                      <span className={registerPwdCriteria.minLength ? 'text-emerald-700 font-semibold' : 'text-rose-600'}>
-                        {registerPwdCriteria.minLength ? '✓' : '✕'} 8+ Characters
-                      </span>
-                      <span className={registerPwdCriteria.hasUpper ? 'text-emerald-700 font-semibold' : 'text-rose-600'}>
-                        {registerPwdCriteria.hasUpper ? '✓' : '✕'} 1 Uppercase (A-Z)
-                      </span>
-                      <span className={registerPwdCriteria.hasNumber ? 'text-emerald-700 font-semibold' : 'text-rose-600'}>
-                        {registerPwdCriteria.hasNumber ? '✓' : '✕'} 1 Number (0-9)
-                      </span>
-                      <span className={registerPwdCriteria.hasSpecial ? 'text-emerald-700 font-semibold' : 'text-rose-600'}>
-                        {registerPwdCriteria.hasSpecial ? '✓' : '✕'} 1 Special Char
-                      </span>
-                    </div>
+                  <div className="mt-2 p-2 bg-rose-50 border border-rose-200/80 rounded-xl text-[11px] animate-fadeIn">
+                    <span className={registerPwdCriteria.minLength ? 'text-emerald-700 font-semibold text-[11px]' : 'text-rose-600 font-semibold text-[11px]'}>
+                      {registerPwdCriteria.minLength ? '✓' : '✕'} Minimum 6 characters required
+                    </span>
                   </div>
                 )}
               </div>
