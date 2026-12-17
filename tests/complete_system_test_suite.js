@@ -347,30 +347,54 @@ async function runCompleteTestSuite() {
   // -------------------------------------------------------------
   console.log('\n--- MODULE 08: WhatsApp Order Formatting & Dispatch Testing ---');
 
-  // Minimum Order Threshold: Under ₹200 should be rejected
+  // Minimum Order Threshold: Under ₹100 should be rejected (even if frontend sends tampered price!)
   const lowOrderRes = await request({ method: 'POST', path: '/api/enquiries' }, {
     customer_name: 'Test Customer',
     customer_mobile: '9876543210',
-    items: [{ product_id: 1, quantity: 1, effective_price: 50 }]
+    items: [{ product_id: 30, quantity: 1, effective_price: 999 }]
   });
-  assert(lowOrderRes.statusCode === 400, 'WA-01', 'MOD-08', 'Order with subtotal < ₹200 is rejected with 400 Bad Request');
+  assert(
+    lowOrderRes.statusCode === 400 && (lowOrderRes.json?.message || '').includes('₹100'),
+    'WA-01',
+    'MOD-08',
+    'Order with server-computed subtotal < ₹100 is rejected with 400 Bad Request'
+  );
 
-  // Valid Order: Subtotal >= ₹200
-  const validOrderRes = await request({ method: 'POST', path: '/api/enquiries' }, {
-    customerName: 'Sudhasun Customer',
-    customerMobile: '9597993402',
-    items: [
-      { productId: 48, quantity: 1 }
-    ]
-  });
+  // Valid Order: Subtotal >= ₹100 with Idempotency-Key
+  const idempKey = `test-idemp-${Date.now()}`;
+  const validOrderRes = await request(
+    { method: 'POST', path: '/api/enquiries', headers: { 'Idempotency-Key': idempKey } },
+    {
+      customerName: 'Sudhasun Customer',
+      customerMobile: '9597993402',
+      items: [{ productId: 48, quantity: 1 }]
+    }
+  );
   assert(
     validOrderRes.statusCode === 201 && validOrderRes.json?.data?.invoiceNumber,
     'WA-02',
     'MOD-08',
-    'Order >= ₹200 succeeds with 201 Created and generates formal invoice number'
+    'Order >= ₹100 succeeds with 201 Created and generates formal invoice number'
   );
   createdEnquiryId = validOrderRes.json?.data?.enquiryId;
   testInvoiceNumber = validOrderRes.json?.data?.invoiceNumber;
+
+  const dupOrderRes = await request(
+    { method: 'POST', path: '/api/enquiries', headers: { 'Idempotency-Key': idempKey } },
+    {
+      customerName: 'Sudhasun Customer',
+      customerMobile: '9597993402',
+      items: [{ productId: 48, quantity: 1 }]
+    }
+  );
+  assert(
+    dupOrderRes.statusCode === 200 &&
+      dupOrderRes.json?.data?.deduplicated === true &&
+      dupOrderRes.json?.data?.invoiceNumber === testInvoiceNumber,
+    'WA-05',
+    'MOD-08',
+    'Duplicate order request with same Idempotency-Key returns cached order without creating duplicate'
+  );
 
   const whatsappMessage = validOrderRes.json?.data?.whatsappMessage || '';
   const hasEmoji = /[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/u.test(whatsappMessage);

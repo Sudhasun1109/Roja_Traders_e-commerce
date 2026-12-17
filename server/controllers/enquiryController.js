@@ -7,6 +7,35 @@ const {
 } = require('../services/whatsappService');
 const { generateInvoiceSVG } = require('../services/invoiceImageService');
 const { successResponse, errorResponse } = require('../utils/responseHelper');
+const cache = require('../utils/cache');
+
+// Idempotency store to prevent duplicate WhatsApp order creation & duplicate notifications on retries/double-clicks
+const orderIdempotencyStore = new Map();
+const IDEMPOTENCY_TTL_MS = 5 * 60 * 1000; // 5 minutes for explicit Idempotency-Key
+const FINGERPRINT_TTL_MS = 10 * 1000;     // 10 seconds for accidental duplicate submission without key
+
+function getIdempotentOrder(key) {
+  if (!key) return null;
+  const entry = orderIdempotencyStore.get(key);
+  if (!entry) return null;
+  if (entry.expiresAt <= Date.now()) {
+    orderIdempotencyStore.delete(key);
+    return null;
+  }
+  return entry.payload;
+}
+
+function setIdempotentOrder(key, payload, ttlMs = IDEMPOTENCY_TTL_MS) {
+  if (!key) return;
+  if (orderIdempotencyStore.size >= 500) {
+    const oldest = orderIdempotencyStore.keys().next().value;
+    if (oldest) orderIdempotencyStore.delete(oldest);
+  }
+  orderIdempotencyStore.set(key, {
+    payload,
+    expiresAt: Date.now() + ttlMs
+  });
+}
 
 /**
  * Customer: Create WhatsApp Enquiry & Generate Bill / Invoice
@@ -15,6 +44,19 @@ const { successResponse, errorResponse } = require('../utils/responseHelper');
  * POST /api/enquiries
  */
 async function createEnquiry(req, res, next) {
+  const explicitKey = req.get('Idempotency-Key') || req.body?.idempotencyKey || null;
+  if (explicitKey) {
+    const existingResponse = getIdempotentOrder(`key:${explicitKey}`);
+    if (existingResponse) {
+      return successResponse(
+        res,
+        { ...existingResponse, deduplicated: true },
+        'Order already created. Returning existing invoice & WhatsApp link.',
+        200
+      );
+    }
+  }
+
   const connection = await pool.getConnection();
   try {
     const { items, customerName, customerMobile } = req.body;
@@ -96,12 +138,13 @@ async function createEnquiry(req, res, next) {
       });
     }
 
-    // Minimum order amount criteria: Must be ₹200 or above
-    if (totalAmount < 200) {
+    // Minimum order amount criteria: Must be ₹100 or above (computed strictly from server-side DB prices)
+    const MIN_ORDER_AMOUNT = 100;
+    if (totalAmount < MIN_ORDER_AMOUNT) {
       await connection.rollback();
       return errorResponse(
         res,
-        `Minimum order amount is ₹200. Current total is ₹${totalAmount.toFixed(0)}. Please add items worth ₹${(200 - totalAmount).toFixed(0)} more to place your order.`,
+        `Minimum order amount is ₹${MIN_ORDER_AMOUNT}. Current total is ₹${totalAmount.toFixed(0)}. Please add items worth ₹${(MIN_ORDER_AMOUNT - totalAmount).toFixed(0)} more to place your order.`,
         400
       );
     }
@@ -196,20 +239,27 @@ async function createEnquiry(req, res, next) {
 
     const whatsappUrl = buildWhatsAppUrl(adminWhatsApp, messageText);
 
+    const responsePayload = {
+      enquiryId,
+      invoiceNumber,
+      customerName: name,
+      customerMobile: mobile,
+      totalQuantity,
+      totalAmount,
+      whatsappNumber: adminWhatsApp,
+      messageText,
+      whatsappUrl,
+      invoiceUrl: `${origin}/invoice/${invoiceNumber}`
+    };
+
+    if (explicitKey) {
+      setIdempotentOrder(`key:${explicitKey}`, responsePayload, IDEMPOTENCY_TTL_MS);
+    }
+    cache.invalidatePrefix('categories:');
+
     return successResponse(
       res,
-      {
-        enquiryId,
-        invoiceNumber,
-        customerName: name,
-        customerMobile: mobile,
-        totalQuantity,
-        totalAmount,
-        whatsappNumber: adminWhatsApp,
-        messageText,
-        whatsappUrl,
-        invoiceUrl: `${origin}/invoice/${invoiceNumber}`
-      },
+      responsePayload,
       'Invoice created successfully. Launching WhatsApp...',
       201
     );

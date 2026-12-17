@@ -28,33 +28,49 @@ export default function MyOrdersPage() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [lastUpdated, setLastUpdated] = useState(null);
 
-  const fetchMyOrders = async (showRefreshSpinner = false) => {
+  const lastFetchRef = React.useRef(0);
+
+  const fetchMyOrders = async (showRefreshSpinner = false, signal = undefined) => {
     if (showRefreshSpinner) setIsRefreshing(true);
     try {
-      const res = await api.get('/enquiries/my-orders');
+      const res = await api.get('/enquiries/my-orders', signal ? { signal } : {});
       setOrders(res.data?.orders || res.orders || []);
       setLastUpdated(new Date());
+      lastFetchRef.current = Date.now();
     } catch (err) {
-      console.error('Failed to load orders:', err);
+      if (err?.name !== 'CanceledError' && err?.code !== 'ERR_CANCELED') {
+        console.error('Failed to load orders:', err);
+      }
     } finally {
-      setLoading(false);
-      if (showRefreshSpinner) setIsRefreshing(false);
+      if (!signal?.aborted) {
+        setLoading(false);
+        if (showRefreshSpinner) setIsRefreshing(false);
+      }
     }
   };
 
   useEffect(() => {
     if (isCustomerLoggedIn) {
-      fetchMyOrders();
-      // Auto-poll every 8 seconds so customer sees admin status changes live
-      const interval = setInterval(() => {
-        fetchMyOrders(false);
-      }, 8000);
+      const controller = new AbortController();
+      fetchMyOrders(false, controller.signal);
 
-      // Also refresh whenever window/tab comes into focus
-      const handleFocus = () => fetchMyOrders(false);
+      // Visibility-aware polling every 20 seconds (paused when tab is hidden)
+      const interval = setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          fetchMyOrders(false);
+        }
+      }, 20000);
+
+      // Throttled refresh when tab regains focus (min 5s between refreshes)
+      const handleFocus = () => {
+        if (document.visibilityState === 'visible' && Date.now() - lastFetchRef.current > 5000) {
+          fetchMyOrders(false);
+        }
+      };
       window.addEventListener('focus', handleFocus);
 
       return () => {
+        controller.abort();
         clearInterval(interval);
         window.removeEventListener('focus', handleFocus);
       };

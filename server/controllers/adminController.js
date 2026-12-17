@@ -523,6 +523,12 @@ async function toggleUserStatus(req, res, next) {
  */
 async function getWebsiteSettings(req, res, next) {
   try {
+    const cache = require('../utils/cache');
+    const cached = cache.get('settings:website');
+    if (cached) {
+      return successResponse(res, { settings: cached });
+    }
+
     const [rows] = await pool.execute('SELECT * FROM website_settings LIMIT 1');
     if (rows.length === 0) {
       return successResponse(res, {
@@ -543,6 +549,7 @@ async function getWebsiteSettings(req, res, next) {
       }
     }
 
+    cache.set('settings:website', settings, 60000);
     return successResponse(res, { settings });
   } catch (error) {
     next(error);
@@ -625,6 +632,9 @@ async function updateWebsiteSettings(req, res, next) {
         ]
       );
     }
+
+    require('../utils/cache').invalidatePrefix('settings:');
+    require('../utils/cache').invalidatePrefix('banners:');
 
     console.log(`✅ Website settings updated. Admin WhatsApp number set to: ${cleanWhatsapp}`);
 

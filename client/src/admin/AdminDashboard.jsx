@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
 import {
   Package,
   Layers,
@@ -21,6 +21,7 @@ import {
 import api from '../services/api';
 
 export default function AdminDashboard() {
+  const outletContext = useOutletContext() || {};
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [pendingStockRequests, setPendingStockRequests] = useState(0);
@@ -28,17 +29,20 @@ export default function AdminDashboard() {
 
   const fetchDashboardData = async () => {
     try {
-      const res = await api.get('/admin/dashboard');
-      if (res.data) {
-        setData(res.data);
+      const [dashRes, stockNotifRes, feedbackRes] = await Promise.all([
+        api.get('/admin/dashboard'),
+        api.get('/admin/stock-notifications?limit=1').catch(() => null),
+        api.get('/admin/feedbacks?limit=1').catch(() => null)
+      ]);
+      if (dashRes?.data) {
+        setData(dashRes.data);
       }
-      // Fetch counts for new modules
-      api.get('/admin/stock-notifications?limit=1')
-        .then((r) => setPendingStockRequests(r.data?.stats?.pending || 0))
-        .catch(() => {});
-      api.get('/admin/feedbacks?limit=1')
-        .then((r) => setUnreadFeedbacks(r.data?.stats?.unread || 0))
-        .catch(() => {});
+      if (stockNotifRes?.data?.stats) {
+        setPendingStockRequests(stockNotifRes.data.stats.pending || 0);
+      }
+      if (feedbackRes?.data?.stats) {
+        setUnreadFeedbacks(feedbackRes.data.stats.unread || 0);
+      }
     } catch (err) {
       console.error('Failed to load dashboard overview:', err);
     } finally {
@@ -48,23 +52,21 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     fetchDashboardData();
-
-    // Auto-refresh live online customer counter every 10 seconds
-    const interval = setInterval(() => {
-      api.get('/admin/live-visitors')
-        .then((res) => {
-          if (res.data?.onlineCustomers !== undefined) {
-            setData((prev) => prev ? {
-              ...prev,
-              stats: { ...prev.stats, onlineCustomers: res.data.onlineCustomers }
-            } : prev);
-          }
-        })
-        .catch(() => {});
-    }, 10000);
-
-    return () => clearInterval(interval);
   }, []);
+
+  // Sync live online customer count from shared AdminLayout poller (eliminates duplicate polling)
+  useEffect(() => {
+    if (outletContext.onlineCustomers !== undefined) {
+      setData((prev) =>
+        prev
+          ? {
+              ...prev,
+              stats: { ...prev.stats, onlineCustomers: outletContext.onlineCustomers }
+            }
+          : prev
+      );
+    }
+  }, [outletContext.onlineCustomers]);
 
   if (loading) {
     return (

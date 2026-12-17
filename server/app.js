@@ -62,7 +62,7 @@ app.use(
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization']
+    allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key']
   })
 );
 
@@ -75,8 +75,8 @@ if (process.env.NODE_ENV !== 'test') {
   app.use(morgan('dev'));
 }
 
-// Static files for image uploads
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+// Static files for image uploads with browser cache headers
+app.use('/uploads', express.static(path.join(__dirname, 'uploads'), { maxAge: '5m' }));
 
 // Static and direct download routes for Roja Traders App
 app.use('/downloads', express.static(path.join(__dirname, 'downloads')));

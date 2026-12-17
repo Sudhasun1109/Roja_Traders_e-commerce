@@ -42,10 +42,11 @@ export default function ProductDetailPage() {
   const isCooldown = cooldown > 0;
 
   useEffect(() => {
+    const controller = new AbortController();
     async function loadProductDetail() {
       setLoading(true);
       try {
-        const res = await api.get(`/products/${id}`);
+        const res = await api.get(`/products/${id}`, { signal: controller.signal });
         if (res.data?.product) {
           const p = res.data.product;
           setProduct(p);
@@ -61,21 +62,28 @@ export default function ProductDetailPage() {
 
           // Fetch related items from same category
           if (p.category_id) {
-            const relRes = await api.get(`/products?category_id=${p.category_id}&limit=4`);
+            const relRes = await api.get(`/products?category_id=${p.category_id}&limit=4`, {
+              signal: controller.signal
+            });
             if (relRes.data?.products) {
               setRelatedProducts(relRes.data.products.filter((item) => item.id !== p.id));
             }
           }
         }
       } catch (err) {
-        error(err.message || 'Product not found');
+        if (err?.name !== 'CanceledError' && err?.code !== 'ERR_CANCELED') {
+          error(err.message || 'Product not found');
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     }
 
     loadProductDetail();
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    return () => controller.abort();
   }, [id]);
 
   if (loading) {
@@ -141,6 +149,14 @@ export default function ProductDetailPage() {
       return;
     }
 
+    const orderSubtotal = Number(effectivePrice || 0) * quantity;
+    if (orderSubtotal < 100) {
+      warning(
+        `Minimum order amount is ₹100. Add items worth ₹${(100 - orderSubtotal).toFixed(0)} more or add to cart.`
+      );
+      return;
+    }
+
     const sendEnquiry = async (activeUser) => {
       setIsSubmittingEnquiry(true);
       try {
@@ -150,7 +166,14 @@ export default function ProductDetailPage() {
           customerMobile: activeUser?.mobile_number
         };
 
-        const res = await api.post('/enquiries', payload);
+        const idempotencyKey =
+          typeof crypto !== 'undefined' && crypto.randomUUID
+            ? crypto.randomUUID()
+            : `ord-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+        const res = await api.post('/enquiries', payload, {
+          headers: { 'Idempotency-Key': idempotencyKey }
+        });
         const whatsappUrl = res.data?.whatsappUrl || res.whatsappUrl;
         const invoiceNumber = res.data?.invoiceNumber || res.invoiceNumber;
 

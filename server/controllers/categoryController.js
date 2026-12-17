@@ -1,5 +1,6 @@
 const pool = require('../config/db');
 const { successResponse, errorResponse } = require('../utils/responseHelper');
+const cache = require('../utils/cache');
 
 /**
  * Public: Get all categories with product counts
@@ -7,6 +8,11 @@ const { successResponse, errorResponse } = require('../utils/responseHelper');
  */
 async function getCategories(req, res, next) {
   try {
+    const cached = cache.get('categories:all');
+    if (cached) {
+      return successResponse(res, { categories: cached });
+    }
+
     const query = `
       SELECT 
         c.id,
@@ -23,6 +29,7 @@ async function getCategories(req, res, next) {
     `;
 
     const [rows] = await pool.execute(query);
+    cache.set('categories:all', rows, 60000);
     return successResponse(res, { categories: rows });
   } catch (error) {
     next(error);
@@ -53,6 +60,8 @@ async function createCategory(req, res, next) {
       'INSERT INTO categories (category_name, description) VALUES (?, ?)',
       [category_name.trim(), description || '']
     );
+
+    cache.invalidatePrefix('categories:');
 
     return successResponse(
       res,
@@ -99,6 +108,8 @@ async function updateCategory(req, res, next) {
       return errorResponse(res, 'Category not found', 404);
     }
 
+    cache.invalidatePrefix('categories:');
+
     return successResponse(res, { id, category_name: category_name.trim(), description }, 'Category updated successfully');
   } catch (error) {
     next(error);
@@ -127,6 +138,8 @@ async function deleteCategory(req, res, next) {
     if (result.affectedRows === 0) {
       return errorResponse(res, 'Category not found', 404);
     }
+
+    cache.invalidatePrefix('categories:');
 
     return successResponse(res, { id }, 'Category deleted successfully');
   } catch (error) {

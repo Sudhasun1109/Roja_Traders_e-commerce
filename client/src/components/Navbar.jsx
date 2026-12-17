@@ -50,7 +50,7 @@ export default function Navbar() {
   const [isNotifyModalOpen, setIsNotifyModalOpen] = useState(false);
   const [notifyProduct, setNotifyProduct] = useState(null);
 
-  // Instant Suggestions on typing even 1 letter
+  // Instant Suggestions on typing with 250ms debounce + AbortController
   useEffect(() => {
     const trimmed = searchTerm.trim();
     if (!trimmed) {
@@ -59,22 +59,32 @@ export default function Navbar() {
       return;
     }
 
+    const controller = new AbortController();
     setIsLoadingSuggestions(true);
     const timer = setTimeout(async () => {
       try {
-        const res = await api.get(`/products/suggestions?q=${encodeURIComponent(trimmed)}&limit=6`);
+        const res = await api.get(`/products/suggestions?q=${encodeURIComponent(trimmed)}&limit=6`, {
+          signal: controller.signal
+        });
         if (res.data?.suggestions) {
           setSuggestions(res.data.suggestions);
           setShowSuggestions(true);
         }
       } catch (err) {
-        console.warn('Failed to fetch search suggestions:', err);
+        if (err?.name !== 'CanceledError' && err?.code !== 'ERR_CANCELED') {
+          console.warn('Failed to fetch search suggestions:', err);
+        }
       } finally {
-        setIsLoadingSuggestions(false);
+        if (!controller.signal.aborted) {
+          setIsLoadingSuggestions(false);
+        }
       }
-    }, 150);
+    }, 250);
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [searchTerm]);
 
   // Click outside to close suggestions dropdown
@@ -92,13 +102,14 @@ export default function Navbar() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Heartbeat to keep online customer status active on admin dashboard
+  // Heartbeat to keep online customer status active on admin dashboard (paused when tab hidden)
   useEffect(() => {
     const sendHeartbeat = () => {
+      if (document.visibilityState === 'hidden') return;
       api.post('/activity/heartbeat').catch(() => {});
     };
     sendHeartbeat();
-    const interval = setInterval(sendHeartbeat, 30000); // every 30s
+    const interval = setInterval(sendHeartbeat, 120000); // every 2 minutes (5-min server window)
     return () => clearInterval(interval);
   }, []);
 

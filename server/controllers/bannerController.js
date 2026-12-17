@@ -1,6 +1,7 @@
 const pool = require('../config/db');
 const { successResponse, errorResponse } = require('../utils/responseHelper');
 const { convertGoogleDriveUrl } = require('../utils/urlHelper');
+const cache = require('../utils/cache');
 
 /**
  * Public: Fetch all active promotional banners
@@ -8,17 +9,26 @@ const { convertGoogleDriveUrl } = require('../utils/urlHelper');
  */
 async function getPublicBanners(req, res, next) {
   try {
+    const cached = cache.get('banners:public');
+    if (cached) {
+      return successResponse(res, cached);
+    }
+
     const [settings] = await pool.execute('SELECT show_offer_banners FROM website_settings LIMIT 1');
     const showOffers = settings.length > 0 ? (settings[0].show_offer_banners === 1 || settings[0].show_offer_banners === true) : true;
 
     if (!showOffers) {
-      return successResponse(res, { banners: [], show_offer_banners: false });
+      const payload = { banners: [], show_offer_banners: false };
+      cache.set('banners:public', payload, 60000);
+      return successResponse(res, payload);
     }
 
     const [rows] = await pool.execute(
       'SELECT * FROM offer_banners WHERE is_active = 1 ORDER BY display_order ASC, id DESC'
     );
-    return successResponse(res, { banners: rows, show_offer_banners: true });
+    const payload = { banners: rows, show_offer_banners: true };
+    cache.set('banners:public', payload, 60000);
+    return successResponse(res, payload);
   } catch (error) {
     next(error);
   }
@@ -112,6 +122,8 @@ async function createBanner(req, res, next) {
     }
 
     const [created] = await pool.execute('SELECT * FROM offer_banners WHERE id = ?', [result.insertId]);
+
+    cache.invalidatePrefix('banners:');
 
     return successResponse(res, { banner: created[0] }, 'Offer poster created successfully', 201);
   } catch (error) {
@@ -216,6 +228,8 @@ async function updateBanner(req, res, next) {
 
     const [updated] = await pool.execute('SELECT * FROM offer_banners WHERE id = ?', [id]);
 
+    cache.invalidatePrefix('banners:');
+
     return successResponse(res, { banner: updated[0] }, 'Offer poster updated successfully');
   } catch (error) {
     next(error);
@@ -234,6 +248,8 @@ async function deleteBanner(req, res, next) {
     if (result.affectedRows === 0) {
       return errorResponse(res, 'Offer poster not found', 404);
     }
+
+    cache.invalidatePrefix('banners:');
 
     return successResponse(res, { id }, 'Offer poster deleted successfully');
   } catch (error) {
@@ -258,6 +274,8 @@ async function toggleBannerStatus(req, res, next) {
     if (result.affectedRows === 0) {
       return errorResponse(res, 'Offer poster not found', 404);
     }
+
+    cache.invalidatePrefix('banners:');
 
     return successResponse(res, { id, is_active: Boolean(is_active) }, 'Poster status updated');
   } catch (error) {
@@ -288,6 +306,7 @@ async function toggleMasterOfferStatus(req, res, next) {
     const { show_offer_banners } = req.body;
     const isShow = Boolean(show_offer_banners);
     await pool.execute('UPDATE website_settings SET show_offer_banners = ?', [isShow ? 1 : 0]);
+    cache.invalidatePrefix('banners:');
     return successResponse(
       res,
       { show_offer_banners: isShow },

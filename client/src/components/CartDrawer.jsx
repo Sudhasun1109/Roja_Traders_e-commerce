@@ -55,7 +55,14 @@ export default function CartDrawer() {
         customerMobile: activeUser?.mobile_number
       };
 
-      const res = await api.post('/enquiries', payload);
+      const idempotencyKey =
+        typeof crypto !== 'undefined' && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `ord-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+      const res = await api.post('/enquiries', payload, {
+        headers: { 'Idempotency-Key': idempotencyKey }
+      });
       const whatsappUrl = res.data?.whatsappUrl || res.whatsappUrl;
       const invoiceNumber = res.data?.invoiceNumber || res.invoiceNumber;
 
@@ -78,7 +85,7 @@ export default function CartDrawer() {
     }
   };
 
-  const MIN_ORDER_AMOUNT = 200;
+  const MIN_ORDER_AMOUNT = 100;
 
   const handleProceedWhatsApp = () => {
     if (cartItems.length === 0) {
@@ -298,20 +305,20 @@ export default function CartDrawer() {
               </div>
 
               {/* Minimum Order Criteria Banner */}
-              {cartSubtotal < 200 ? (
+              {cartSubtotal < MIN_ORDER_AMOUNT ? (
                 <div className="p-3 bg-amber-50 border border-amber-300 rounded-2xl flex items-center justify-between text-xs text-amber-900 font-bold shadow-2xs animate-fadeIn">
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping" />
-                    <span>Min Order: ₹200</span>
+                    <span>Min Order: ₹{MIN_ORDER_AMOUNT}</span>
                   </div>
                   <span className="text-amber-800 font-extrabold bg-amber-100/80 px-2 py-0.5 rounded-lg border border-amber-300/80">
-                    Add ₹{(200 - cartSubtotal).toFixed(0)} more
+                    Add ₹{(MIN_ORDER_AMOUNT - cartSubtotal).toFixed(0)} more
                   </span>
                 </div>
               ) : (
                 <div className="p-2.5 bg-emerald-50 border border-emerald-300 rounded-2xl flex items-center gap-2 text-xs text-emerald-800 font-bold">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>Min order criteria met (₹200+). Ready to order!</span>
+                  <span>Min order criteria met (₹{MIN_ORDER_AMOUNT}+). Ready to order!</span>
                 </div>
               )}
 
@@ -326,22 +333,22 @@ export default function CartDrawer() {
               <div className="flex flex-col gap-2 pt-1">
                 <button
                   onClick={handleProceedWhatsApp}
-                  disabled={isSubmitting || cartSubtotal < 200}
+                  disabled={isSubmitting || cartSubtotal < MIN_ORDER_AMOUNT}
                   className={`w-full flex items-center justify-center gap-2 py-3.5 px-4 font-bold text-sm rounded-2xl shadow-lg transition-all ${
-                    cartSubtotal < 200
+                    cartSubtotal < MIN_ORDER_AMOUNT
                       ? 'bg-slate-200 text-slate-400 border border-slate-300 cursor-not-allowed shadow-none'
                       : 'bg-[#25D366] hover:bg-[#1fb858] text-white shadow-emerald-500/20 active:scale-98 cursor-pointer'
                   }`}
                 >
-                  <MessageCircle className={`w-4 h-4 ${cartSubtotal < 200 ? 'fill-slate-400' : 'fill-white'} stroke-none`} />
+                  <MessageCircle className={`w-4 h-4 ${cartSubtotal < MIN_ORDER_AMOUNT ? 'fill-slate-400' : 'fill-white'} stroke-none`} />
                   <span>
                     {isSubmitting
                       ? 'Validating...'
-                      : cartSubtotal < 200
-                      ? `Min ₹200 (Add ₹${(200 - cartSubtotal).toFixed(0)} more)`
+                      : cartSubtotal < MIN_ORDER_AMOUNT
+                      ? `Min ₹${MIN_ORDER_AMOUNT} (Add ₹${(MIN_ORDER_AMOUNT - cartSubtotal).toFixed(0)} more)`
                       : 'Order on WhatsApp'}
                   </span>
-                  {cartSubtotal >= 200 && <ArrowRight className="w-4 h-4" />}
+                  {cartSubtotal >= MIN_ORDER_AMOUNT && <ArrowRight className="w-4 h-4" />}
                 </button>
 
                 <button

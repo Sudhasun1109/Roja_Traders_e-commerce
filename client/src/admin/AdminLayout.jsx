@@ -35,9 +35,10 @@ export default function AdminLayout() {
   const [onlineCustomers, setOnlineCustomers] = useState(1);
   const [isDevModalOpen, setIsDevModalOpen] = useState(false);
 
-  // Poll live online customer count
+  // Poll live online customer count (single shared poller for all admin views, paused when tab hidden)
   useEffect(() => {
     const fetchOnline = () => {
+      if (document.visibilityState === 'hidden') return;
       api.get('/admin/live-visitors')
         .then((res) => {
           if (res.data?.onlineCustomers !== undefined) {
@@ -47,7 +48,7 @@ export default function AdminLayout() {
         .catch(() => {});
     };
     fetchOnline();
-    const interval = setInterval(fetchOnline, 12000);
+    const interval = setInterval(fetchOnline, 25000);
     return () => clearInterval(interval);
   }, []);
 
@@ -256,7 +257,7 @@ export default function AdminLayout() {
 
         {/* Content Outlet */}
         <div className="p-4 sm:p-8 flex-1">
-          <Outlet />
+          <Outlet context={{ onlineCustomers }} />
         </div>
 
         {/* Admin Footer with Developer Credit */}

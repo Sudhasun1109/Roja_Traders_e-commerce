@@ -15,12 +15,14 @@ export function SettingsProvider({ children }) {
     footer_text: '© 2026 Roja Traders. All rights reserved.'
   });
   const [loading, setLoading] = useState(true);
+  const lastFetchedRef = React.useRef(0);
 
-  const fetchSettings = async () => {
+  const fetchSettings = async (forceRefresh = false) => {
     try {
-      const res = await api.get('/settings');
+      const res = await api.get('/settings', forceRefresh ? { skipCache: true } : {});
       if (res.data?.settings) {
         setSettings(res.data.settings);
+        lastFetchedRef.current = Date.now();
       }
     } catch (e) {
       console.error('Failed to load settings:', e);
@@ -32,18 +34,16 @@ export function SettingsProvider({ children }) {
   useEffect(() => {
     fetchSettings();
 
-    // Re-fetch on window focus to ensure multi-tab instant sync
+    // Re-fetch on window focus only if stale (>60s) and tab is visible
     const handleFocus = () => {
-      fetchSettings();
+      if (document.visibilityState === 'visible' && Date.now() - lastFetchedRef.current > 60000) {
+        fetchSettings(true);
+      }
     };
     window.addEventListener('focus', handleFocus);
 
-    // Periodic sync every 15 seconds
-    const interval = setInterval(fetchSettings, 15000);
-
     return () => {
       window.removeEventListener('focus', handleFocus);
-      clearInterval(interval);
     };
   }, []);
 
@@ -52,7 +52,7 @@ export function SettingsProvider({ children }) {
       value={{
         settings,
         loading,
-        refreshSettings: fetchSettings,
+        refreshSettings: () => fetchSettings(true),
         whatsappNumber: settings.whatsapp_number,
         websiteName: settings.website_name
       }}

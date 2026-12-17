@@ -43,6 +43,7 @@ export default function ProductListPage() {
 
   // Fetch products: when searching, allow out-of-stock items so user can see & click "Notify Me"
   useEffect(() => {
+    const controller = new AbortController();
     async function fetchProducts() {
       setLoading(true);
       try {
@@ -57,18 +58,23 @@ export default function ProductListPage() {
         if (sort) params.set('sort', sort);
         params.set('limit', '50');
 
-        const res = await api.get(`/products?${params.toString()}`);
+        const res = await api.get(`/products?${params.toString()}`, { signal: controller.signal });
         if (res.data?.products) {
           setProducts(res.data.products);
         }
       } catch (err) {
-        console.error('Error fetching products:', err);
+        if (err?.name !== 'CanceledError' && err?.code !== 'ERR_CANCELED') {
+          console.error('Error fetching products:', err);
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     }
 
     fetchProducts();
+    return () => controller.abort();
   }, [searchParams]);
 
   const updateParam = (key, value) => {
