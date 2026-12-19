@@ -20,3 +20,4 @@ process.on('SIGTERM', async () => {
     console.log('HTTP server and MySQL pool closed');
   });
 });
+
